@@ -13,6 +13,7 @@
   [Click here to view the full Playwright test report](playwright-report/index.html)
 
 **How to use this report:**
+
 - The image above shows a summary of the latest automated UI test run.
 - Click the link to open the full interactive report in your browser. You can see which tests passed or failed, step-by-step details, and screenshots for each test.
 - No coding or HTML knowledge is required—just open the link and browse!
