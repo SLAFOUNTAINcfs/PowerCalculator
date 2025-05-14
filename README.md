@@ -1,6 +1,23 @@
 # PowerCalculator
 
-[![Playwright Test Report](https://raw.githubusercontent.com/<your-username>/<your-repo>/main/playwright-report/summary.png)](playwright-report/index.html)
+## Test Results
+
+**Automated UI tests are run with [Playwright](https://playwright.dev/).**
+
+- 📊 **Test Summary Preview:**
+  
+  ![Playwright Test Report Preview](playwright-report/summary.png)
+
+- 📝 **Full Interactive Report:**
+  
+  [Click here to view the full Playwright test report](playwright-report/index.html)
+
+**How to use this report:**
+- The image above shows a summary of the latest automated UI test run.
+- Click the link to open the full interactive report in your browser. You can see which tests passed or failed, step-by-step details, and screenshots for each test.
+- No coding or HTML knowledge is required—just open the link and browse!
+
+---
 
 PowerCalculator is a web-based tool for calculating running and cycling power, energy output, and related metrics. It provides detailed feedback and training zone analysis based on user input.
 
