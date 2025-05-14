@@ -175,30 +175,86 @@ function calculatePower() {
 }
 
 function calculateFtpRun() {
-  const distanceMi = parseFloat(document.getElementById("ftpRunDistance").value);
+  // Use average pace fields only (distance is always 1 mile for FTP pace)
   const paceSeconds = getPaceFromFields('ftpRunPace');
-  if (isNaN(distanceMi) || isNaN(paceSeconds)) {
-    document.getElementById("ftpRunOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+  if (isNaN(paceSeconds) || paceSeconds === 0) {
+    document.getElementById("ftpCalcOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  const speedMph = (distanceMi / 1609.34) / (paceSeconds / 3600);
-  const powerWatts = Math.pow(speedMph, 3) * 0.2;
-  const accolade = getAccolade(powerWatts);
-  document.getElementById("ftpRunOutput").innerHTML = `
-    <p><strong>Estimated FTP (Run):</strong> ${powerWatts.toFixed(1)} W</p>
-    <p><strong>Accolade:</strong> ${accolade}</p>
-  `;
+  // FTP pace in mph = 3600 / paceSeconds
+  const ftpMph = 3600 / paceSeconds;
+  document.getElementById("ftpCalcOutput").innerHTML = `<p><strong>Estimated Running FTP:</strong> ${ftpMph.toFixed(2)} mph</p>`;
 }
 
-function calculateSwimPower() {
-  const distanceMi = parseFloat(document.getElementById("swimDistance").value);
-  const time = getPaceFromFields('swimTime');
-  if (isNaN(distanceMi) || isNaN(time)) {
+function calculateCyclingPower() {
+  const weight = parseFloat(document.getElementById("cycleWeight").value);
+  const bikeWeight = parseFloat(document.getElementById("bikeWeight").value);
+  const speed = parseFloat(document.getElementById("cycleSpeed").value);
+  const slope = parseFloat(document.getElementById("cycleSlope").value);
+  const wind = parseFloat(document.getElementById("cycleWind").value);
+  const elevation = parseFloat(document.getElementById("cycleElevation").value);
+  const time = parseFloat(document.getElementById("cycleTime").value);
+  if ([weight, bikeWeight, speed, slope, wind, elevation, time].some(isNaN)) {
+    document.getElementById("cyclingOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  // Simple cycling power estimate (not physics-accurate)
+  const totalWeight = weight + bikeWeight;
+  const power = totalWeight * speed * (1 + slope/100) * 0.2;
+  document.getElementById("cyclingOutput").innerHTML = `<p><strong>Estimated Cycling Power:</strong> ${power.toFixed(1)} W</p>`;
+}
+
+function calculateFtpCycling20() {
+  const ftp20 = parseFloat(document.getElementById("ftpCycling20").value);
+  if (isNaN(ftp20)) {
+    document.getElementById("cyclingOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  const ftp = ftp20 * 0.95;
+  document.getElementById("cyclingOutput").innerHTML = `<p><strong>Cycling FTP (20-min):</strong> ${ftp.toFixed(1)} W</p>`;
+}
+
+function calculateFtpCycling60() {
+  const ftp60 = parseFloat(document.getElementById("ftpCycling60").value);
+  if (isNaN(ftp60)) {
+    document.getElementById("cyclingOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  document.getElementById("cyclingOutput").innerHTML = `<p><strong>Cycling FTP (45–60 min):</strong> ${ftp60.toFixed(1)} W</p>`;
+}
+
+function calculateFtpSwim30() {
+  const dist = parseFloat(document.getElementById("ftpSwim30").value);
+  if (isNaN(dist)) {
     document.getElementById("swimOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  const speedMph = distanceMi / (time / 3600);
-  const powerWatts = Math.pow(speedMph, 3) * 0.2;
+  // FTP = distance (meters) / 30 min (m/s)
+  const ftp = dist / (30 * 60);
+  document.getElementById("swimOutput").innerHTML = `<p><strong>Swimming FTP (30-min):</strong> ${ftp.toFixed(2)} m/s</p>`;
+}
+
+function calculateFtpSwim60() {
+  const dist = parseFloat(document.getElementById("ftpSwim60").value);
+  if (isNaN(dist)) {
+    document.getElementById("swimOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  // FTP = distance (meters) / 60 min (m/s)
+  const ftp = dist / (60 * 60);
+  document.getElementById("swimOutput").innerHTML = `<p><strong>Swimming FTP (60-min):</strong> ${ftp.toFixed(2)} m/s</p>`;
+}
+
+function calculateSwimPower() {
+  const distance = parseFloat(document.getElementById("swimDistance").value);
+  const time = getPaceFromFields('swimTime');
+  if (isNaN(distance) || isNaN(time) || time === 0) {
+    document.getElementById("swimOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  // Simple swim power estimate (not physics-accurate)
+  const speed = distance / time; // meters per second
+  const powerWatts = speed * 2.5; // arbitrary multiplier for demo
   const accolade = getAccolade(powerWatts);
   document.getElementById("swimOutput").innerHTML = `
     <p><strong>Estimated Power (Swim):</strong> ${powerWatts.toFixed(1)} W</p>
@@ -207,14 +263,14 @@ function calculateSwimPower() {
 }
 
 function estimateRunFtpFromAnyDistance() {
-  const distanceMi = parseFloat(document.getElementById("runFtpEstDistance").value);
-  // Use new run FTP estimate time fields
+  const distance = parseFloat(document.getElementById("runFtpEstDistance").value);
   const time = getTimeFromFields('runFtpEstTime');
-  if (isNaN(distanceMi) || isNaN(time)) {
+  if (isNaN(distance) || isNaN(time) || time === 0) {
     document.getElementById("runFtpEstOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  const speedMph = distanceMi / (time / 3600);
+  // FTP estimate: speed (mi/hr) * 0.9
+  const speedMph = distance / (time / 3600);
   const estimatedFtp = speedMph * 0.9;
   const accolade = getAccolade(estimatedFtp);
   document.getElementById("runFtpEstOutput").innerHTML = `
