@@ -73,3 +73,12 @@ button {
 .hidden {
   display: none;
 }
+.time-fields {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.time-input,
+.pace-input {
+  width: 40px;
+}

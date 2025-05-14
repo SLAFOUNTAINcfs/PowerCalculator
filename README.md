@@ -4,23 +4,32 @@ PowerCalculator is a web-based tool for calculating running and cycling power, e
 
 ## Features
 
-- **Time Parsing & Normalization**: Accepts time in `hh:mm:ss`, `mm:ss`, or `ss` formats and normalizes input for calculations.
+- **Multiple Calculators**: Toggle between different calculators for running power, FTP, cycling power, and run FTP estimation from any distance.
 - **Unit Toggle**: Switch between imperial and metric units for all relevant fields (weight, distance, elevation, etc.).
-- **Run Power Calculation**: Calculates average running power (in watts) based on weight, distance, elevation, and time.
-- **Speed & Pace Calculation**: Displays calculated speed (mph) and pace (min:sec per mile).
-- **FTP (Functional Threshold Power) Zones**: Computes and displays training zones based on user or calculated FTP, highlighting the user's current zone.
-- **Accolades**: Assigns a motivational accolade based on calculated power output.
-- **Bitcoin Mining Estimate**: Estimates the amount of Bitcoin that could be mined with the energy produced, and fetches the current value in USD using the CoinGecko API.
-- **Dynamic UI**: Shows/hides calculator sections based on user selection (running, cycling, swimming, etc.).
+- **Running Power Calculator**: Enter weight, run FTP (mph), distance, elevation gain, and time to calculate:
+  - Speed (mph)
+  - Pace (min:sec per mile)
+  - Average run power (watts)
+  - Total watts produced
+  - Hourly power output (kWh/hour)
+  - Bitcoin mined and estimated value (live from CoinGecko)
+  - Motivational accolade based on power
+  - FTP training zones with your current zone highlighted
+- **FTP Calculator**: Enter your best 20-minute or 45–60 minute power (watts) to calculate your cycling FTP.
+- **Cycling Power Calculator**: Estimate cycling power output based on:
+  - Rider weight, bike + gear weight
+  - Speed, slope, surface type, riding position, wind speed, elevation, chain condition
+  - Ride time
+- **Estimate Run FTP (Any Distance)**: Enter any run distance and time to estimate your Functional Threshold Pace (FTP).
+- **Dynamic UI**: Shows/hides calculator sections based on user selection.
 - **Input Masking**: Ensures time fields are entered in the correct format.
 
 ## How It Works
 
-1. **Input Fields**: Enter your weight, distance, elevation gain, and time. Optionally, provide FTP for more accurate training zones.
-2. **Calculation**: Click the calculate button. The app computes power, speed, pace, FTP zones, and more.
-3. **Results Table**: View a detailed table with all calculated metrics, including a live Bitcoin value estimate.
-4. **Unit Toggle**: Use the unit toggle to switch between imperial and metric units.
-5. **Section Toggle**: Select the type of calculation (run, cycling, swim, etc.) to show the relevant input fields.
+1. **Select Calculator**: Choose the type of calculation (run, FTP, cycling, estimate run FTP) from the dropdown.
+2. **Input Fields**: Enter the required values for the selected calculator. Fields and units update dynamically based on your selection and unit toggle.
+3. **Calculation**: Click the relevant calculate button. The app computes and displays all relevant metrics and results.
+4. **Results Table**: View a detailed table with all calculated metrics, including a live Bitcoin value estimate and training zones.
 
 ## Technologies Used
 

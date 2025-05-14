@@ -61,6 +61,19 @@ function normalizePaceInput(paceStr) {
   return `${pad2(parts[0])}:${pad2(parts[1])}`;
 }
 
+function getTimeFromFields(prefix) {
+  const h = parseInt(document.getElementById(prefix + 'H')?.value || 0, 10);
+  const m = parseInt(document.getElementById(prefix + 'M')?.value || 0, 10);
+  const s = parseInt(document.getElementById(prefix + 'S')?.value || 0, 10);
+  return h * 3600 + m * 60 + s;
+}
+
+function getPaceFromFields(prefix) {
+  const m = parseInt(document.getElementById(prefix + 'M')?.value || 0, 10);
+  const s = parseInt(document.getElementById(prefix + 'S')?.value || 0, 10);
+  return m * 60 + s;
+}
+
 function calculatePower() {
   const timeInput = document.getElementById("time");
   const normalizedTime = normalizeTimeInput(timeInput.value);
@@ -69,7 +82,8 @@ function calculatePower() {
   const ftpMph = parseFloat(document.getElementById("ftp").value);
   const distanceMi = parseFloat(document.getElementById("distance").value);
   const elevationFt = parseFloat(document.getElementById("elevation").value);
-  const time = parseTimeToSeconds(timeInput.value);
+  // Use new time fields
+  const time = getTimeFromFields('time');
   if (isNaN(weightLbs) || isNaN(distanceMi) || isNaN(elevationFt) || isNaN(time)) {
     document.getElementById("output").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
@@ -161,6 +175,55 @@ function calculatePower() {
     });
 }
 
+function calculateFtpRun() {
+  const distanceMi = parseFloat(document.getElementById("ftpRunDistance").value);
+  const paceSeconds = getPaceFromFields('ftpRunPace');
+  if (isNaN(distanceMi) || isNaN(paceSeconds)) {
+    document.getElementById("ftpRunOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  const speedMph = (distanceMi / 1609.34) / (paceSeconds / 3600);
+  const powerWatts = Math.pow(speedMph, 3) * 0.2;
+  const accolade = getAccolade(powerWatts);
+  document.getElementById("ftpRunOutput").innerHTML = `
+    <p><strong>Estimated FTP (Run):</strong> ${powerWatts.toFixed(1)} W</p>
+    <p><strong>Accolade:</strong> ${accolade}</p>
+  `;
+}
+
+function calculateSwimPower() {
+  const distanceMi = parseFloat(document.getElementById("swimDistance").value);
+  const time = getPaceFromFields('swimTime');
+  if (isNaN(distanceMi) || isNaN(time)) {
+    document.getElementById("swimOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  const speedMph = distanceMi / (time / 3600);
+  const powerWatts = Math.pow(speedMph, 3) * 0.2;
+  const accolade = getAccolade(powerWatts);
+  document.getElementById("swimOutput").innerHTML = `
+    <p><strong>Estimated Power (Swim):</strong> ${powerWatts.toFixed(1)} W</p>
+    <p><strong>Accolade:</strong> ${accolade}</p>
+  `;
+}
+
+function estimateRunFtpFromAnyDistance() {
+  const distanceMi = parseFloat(document.getElementById("runFtpEstDistance").value);
+  // Use new run FTP estimate time fields
+  const time = getTimeFromFields('runFtpEstTime');
+  if (isNaN(distanceMi) || isNaN(time)) {
+    document.getElementById("runFtpEstOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  const speedMph = distanceMi / (time / 3600);
+  const estimatedFtp = speedMph * 0.9;
+  const accolade = getAccolade(estimatedFtp);
+  document.getElementById("runFtpEstOutput").innerHTML = `
+    <p><strong>Estimated FTP (Any Distance):</strong> ${estimatedFtp.toFixed(1)} W</p>
+    <p><strong>Accolade:</strong> ${accolade}</p>
+  `;
+}
+
 function toggleUnits() {
   const unit = document.getElementById('unitToggle').value;
   document.querySelector('label[for="weight"]').innerHTML = unit === 'imperial' ? 'Weight (lbs):' : 'Weight (kg):';
@@ -185,31 +248,30 @@ function toggleCalculator() {
   var select = document.getElementById('calculatorSelect');
   var runSection = document.getElementById('runSection');
   var vbtSection = document.getElementById('vbtSection');
-  var ftpSection = document.getElementById('ftpSection');
   var cyclingSection = document.getElementById('cyclingSection');
   var swimSection = document.getElementById('swimSection');
   var runFtpEstSection = document.getElementById('runFtpEstSection');
-  runSection.classList.add('hidden');
-  vbtSection.classList.add('hidden');
-  ftpSection.classList.add('hidden');
-  cyclingSection.classList.add('hidden');
-  swimSection.classList.add('hidden');
-  runFtpEstSection.classList.add('hidden');
-  if (select.value === 'run') runSection.classList.remove('hidden');
-  else if (select.value === 'vbt') vbtSection.classList.remove('hidden');
-  else if (select.value === 'ftp') ftpSection.classList.remove('hidden');
-  else if (select.value === 'cycling') cyclingSection.classList.remove('hidden');
-  else if (select.value === 'swim') swimSection.classList.remove('hidden');
-  else if (select.value === 'runftpest') runFtpEstSection.classList.remove('hidden');
+  // Hide all
+  if (runSection) runSection.classList.add('hidden');
+  if (vbtSection) vbtSection.classList.add('hidden');
+  if (cyclingSection) cyclingSection.classList.add('hidden');
+  if (swimSection) swimSection.classList.add('hidden');
+  if (runFtpEstSection) runFtpEstSection.classList.add('hidden');
+  // Show selected
+  if (select && select.value === 'run' && runSection) runSection.classList.remove('hidden');
+  else if (select && select.value === 'vbt' && vbtSection) vbtSection.classList.remove('hidden');
+  else if (select && select.value === 'cycling' && cyclingSection) cyclingSection.classList.remove('hidden');
+  else if (select && select.value === 'swim' && swimSection) swimSection.classList.remove('hidden');
+  else if (select && select.value === 'runftpest' && runFtpEstSection) runFtpEstSection.classList.remove('hidden');
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-  const timeField = document.getElementById('time');
-  if (timeField) maskTimeInput(timeField, 'hhmmss');
-  const runFtpEstTime = document.getElementById('runFtpEstTime');
-  if (runFtpEstTime) maskTimeInput(runFtpEstTime, 'hhmmss');
-  const swimTime = document.getElementById('swimTime');
-  if (swimTime) maskTimeInput(swimTime, 'mmss');
   if (typeof toggleCalculator === 'function') toggleCalculator();
   if (typeof toggleUnits === 'function') toggleUnits();
+  // Show the default calculator section on load
+  var select = document.getElementById('calculatorSelect');
+  if (select) {
+    var event = new Event('change');
+    select.dispatchEvent(event);
+  }
 });

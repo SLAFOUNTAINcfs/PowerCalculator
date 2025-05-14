@@ -1,0 +1,22 @@
+{
+  "name": "powercalculator",
+  "version": "1.0.0",
+  "description": "PowerCalculator is a web-based tool for calculating running and cycling power, energy output, and related metrics. It provides detailed feedback and training zone analysis based on user input.",
+  "main": "app.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SLAFOUNTAINcfs/PowerCalculator.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SLAFOUNTAINcfs/PowerCalculator/issues"
+  },
+  "homepage": "https://github.com/SLAFOUNTAINcfs/PowerCalculator#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.18"
+  }
+}
