@@ -1,5 +1,7 @@
 # PowerCalculator
 
+[![Playwright Test Report](https://raw.githubusercontent.com/<your-username>/<your-repo>/main/playwright-report/summary.png)](playwright-report/index.html)
+
 PowerCalculator is a web-based tool for calculating running and cycling power, energy output, and related metrics. It provides detailed feedback and training zone analysis based on user input.
 
 ## Features
