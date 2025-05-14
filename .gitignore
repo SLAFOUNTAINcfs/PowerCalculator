@@ -3,6 +3,7 @@ node_modules/
 /test-results/
 /blob-report/
 /playwright/.cache/
+/playwright-report/data
 # Do NOT ignore the Playwright HTML report so it can be committed and previewed in the repo
 !playwright-report/
 !playwright-report/index.html

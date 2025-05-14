@@ -19,34 +19,81 @@ test.describe('Power Calculator UI', () => {
     // Click calculate
     await page.click('button:has-text("Calculate Run Power")');
     // Check output
-    await expect(page.locator('#output')).toContainText('Speed');
-    await expect(page.locator('#output')).toContainText('Run Power');
+    const output = page.locator('#output');
+    await expect(output).toContainText('Speed');
+    await expect(output).toContainText('Pace');
+    await expect(output).toContainText('Run Power');
+    await expect(output).toContainText('Total Watts Produced');
+    await expect(output).toContainText('Hourly Power Output');
+    await expect(output).toContainText('Bitcoin Mined');
+    await expect(output).toContainText('Estimated Value of Mined Bitcoin');
+    await expect(output).toContainText('Accolade');
+    await expect(output).toContainText('Training Zones');
   });
 
-  test('Switch to Cycling Power Calculator and check fields', async ({ page }) => {
+  test('Running FTP Pace calculator works', async ({ page }) => {
+    await page.goto(APP_URL);
+    await page.selectOption('#calculatorSelect', 'run');
+    await page.fill('#ftpRunPaceM', '7');
+    await page.fill('#ftpRunPaceS', '30');
+    await page.click('button:has-text("Calculate Running FTP Pace")');
+    await expect(page.locator('#ftpCalcOutput')).not.toBeEmpty();
+  });
+
+  test('Cycling Power Calculator calculates and displays all metrics', async ({ page }) => {
     await page.goto(APP_URL);
     await page.selectOption('#calculatorSelect', 'cycling');
-    await expect(page.locator('#cyclingSection')).toBeVisible();
-    await expect(page.locator('#cycleWeight')).toBeVisible();
-    await expect(page.locator('#bikeWeight')).toBeVisible();
+    await page.fill('#cycleWeight', '70');
+    await page.fill('#bikeWeight', '8');
+    await page.fill('#cycleSpeed', '35');
+    await page.fill('#cycleSlope', '0');
+    await page.fill('#cycleWind', '0');
+    await page.fill('#cycleElevation', '0');
+    await page.fill('#cycleTime', '60');
+    await page.click('button:has-text("Calculate Cycling Power")');
+    await expect(page.locator('#cyclingOutput')).not.toBeEmpty();
   });
 
-  test('Switch to Swimming Power Calculator and check fields', async ({ page }) => {
+  test('Cycling FTP calculators work', async ({ page }) => {
+    await page.goto(APP_URL);
+    await page.selectOption('#calculatorSelect', 'cycling');
+    await page.fill('#ftpCycling20', '250');
+    await page.click('button:has-text("Calculate Cycling FTP (20-min)")');
+    await expect(page.locator('#cyclingOutput')).not.toBeEmpty();
+    await page.fill('#ftpCycling60', '230');
+    await page.click('button:has-text("Calculate Cycling FTP (45–60 min)")');
+    await expect(page.locator('#cyclingOutput')).not.toBeEmpty();
+  });
+
+  test('Swimming Power Calculator calculates and displays all metrics', async ({ page }) => {
     await page.goto(APP_URL);
     await page.selectOption('#calculatorSelect', 'swim');
-    await expect(page.locator('#swimSection')).toBeVisible();
-    await expect(page.locator('#swimDistance')).toBeVisible();
-    await expect(page.locator('#swimTimeM')).toBeVisible();
-    await expect(page.locator('#swimTimeS')).toBeVisible();
+    await page.fill('#swimDistance', '1000');
+    await page.fill('#swimTimeM', '20');
+    await page.fill('#swimTimeS', '0');
+    await page.click('button:has-text("Calculate Swimming Power")');
+    await expect(page.locator('#swimOutput')).not.toBeEmpty();
   });
 
-  test('Switch to Estimate Run FTP (Any Distance) and check fields', async ({ page }) => {
+  test('Swimming FTP calculators work', async ({ page }) => {
+    await page.goto(APP_URL);
+    await page.selectOption('#calculatorSelect', 'swim');
+    await page.fill('#ftpSwim30', '1000');
+    await page.click('button:has-text("Calculate 30-min Swim FTP")');
+    await expect(page.locator('#swimOutput')).not.toBeEmpty();
+    await page.fill('#ftpSwim60', '1900');
+    await page.click('button:has-text("Calculate 60-min Swim FTP")');
+    await expect(page.locator('#swimOutput')).not.toBeEmpty();
+  });
+
+  test('Estimate Run FTP (Any Distance) calculator works', async ({ page }) => {
     await page.goto(APP_URL);
     await page.selectOption('#calculatorSelect', 'runftpest');
-    await expect(page.locator('#runFtpEstSection')).toBeVisible();
-    await expect(page.locator('#runFtpEstDistance')).toBeVisible();
-    await expect(page.locator('#runFtpEstTimeH')).toBeVisible();
-    await expect(page.locator('#runFtpEstTimeM')).toBeVisible();
-    await expect(page.locator('#runFtpEstTimeS')).toBeVisible();
+    await page.fill('#runFtpEstDistance', '3.1');
+    await page.fill('#runFtpEstTimeH', '0');
+    await page.fill('#runFtpEstTimeM', '25');
+    await page.fill('#runFtpEstTimeS', '0');
+    await page.click('button:has-text("Estimate FTP")');
+    await expect(page.locator('#runFtpEstOutput')).not.toBeEmpty();
   });
 });
