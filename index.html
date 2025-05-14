@@ -11,8 +11,10 @@
   <select id="calculatorSelect" onchange="toggleCalculator()">
     <option value="run">Running Power Calculator</option>
     <option value="vbt">VBT Powerlifting Calculator</option>
+    <option value="ftp">FTP Calculator</option>
     <option value="cycling">Cycling Power Calculator</option>
     <option value="swim">Swimming Power Calculator</option>
+    <option value="runftpest">Estimate Run FTP (Any Distance)</option>
   </select>
 
   <label for="unitToggle" class="ml-20"><strong>Units:</strong></label>
@@ -29,7 +31,7 @@
     <label for="ftp">Run FTP (mph):
       <span class="tooltip-icon">&hellip;
         <span class="tooltip-text">
-          Need your FTP? Use the FTP calculator below to estimate your Functional Threshold Pace (FTP) before entering it here.
+          Need your FTP? Use the FTP Calculator (select it above) to estimate your Functional Threshold Pace (FTP) before entering it here.
         </span>
       </span>
     </label>
@@ -52,15 +54,6 @@
     <input type="text" id="ftpRunPace" placeholder="00:00" pattern="^\\d{2}:\\d{2}$" class="monospace-pace" />
     <button type="button" onclick="calculateFtpRun()">Calculate Running FTP Pace</button>
     <div id="ftpCalcOutput"></div>
-    <hr/>
-    <h4>Estimate Run FTP from Any Distance</h4>
-    <p>Enter any run distance and time to estimate your Functional Threshold Pace (FTP). This is a rough estimate and less accurate than a dedicated test.</p>
-    <label for="runFtpEstDistance">Distance (miles):</label>
-    <input type="number" id="runFtpEstDistance" placeholder="e.g. 3.1" />
-    <label for="runFtpEstTime">Time (hh:mm:ss):</label>
-    <input type="text" id="runFtpEstTime" placeholder="00:00:00" pattern="^\\d{2}:\\d{2}:\\d{2}$" class="monospace-time" />
-    <button type="button" onclick="estimateRunFtpFromAnyDistance()">Estimate FTP</button>
-    <div id="runFtpEstOutput"></div>
   </div>
 
   <div id="vbtSection" class="section hidden">
@@ -166,6 +159,17 @@
     <label for="ftpSwim60">60-min Distance (meters):</label>
     <input type="number" id="ftpSwim60" placeholder="e.g. 1900" />
     <button type="button" onclick="calculateFtpSwim60()">Calculate 60-min Swim FTP</button>
+  </div>
+
+  <div id="runFtpEstSection" class="section hidden">
+    <h3>Estimate Run FTP from Any Distance</h3>
+    <p>Enter any run distance and time to estimate your Functional Threshold Pace (FTP). This is a rough estimate and less accurate than a dedicated test.</p>
+    <label for="runFtpEstDistance">Distance (miles):</label>
+    <input type="number" id="runFtpEstDistance" placeholder="e.g. 3.1" />
+    <label for="runFtpEstTime">Time (hh:mm:ss):</label>
+    <input type="text" id="runFtpEstTime" placeholder="00:00:00" pattern="^\\d{2}:\\d{2}:\\d{2}$" class="monospace-time" />
+    <button type="button" onclick="estimateRunFtpFromAnyDistance()">Estimate FTP</button>
+    <div id="runFtpEstOutput"></div>
   </div>
 
   <script src="app.js"></script>
