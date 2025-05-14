@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Running Power Calculator (Imperial Units)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <label for="calculatorSelect"><strong>Select Calculator:</strong></label>
+  <select id="calculatorSelect" onchange="toggleCalculator()">
+    <option value="run">Running Power Calculator</option>
+    <option value="vbt">VBT Powerlifting Calculator</option>
+    <option value="cycling">Cycling Power Calculator</option>
+    <option value="swim">Swimming Power Calculator</option>
+  </select>
+
+  <label for="unitToggle" class="ml-20"><strong>Units:</strong></label>
+  <select id="unitToggle" onchange="toggleUnits()" class="ml-4">
+    <option value="imperial">Imperial</option>
+    <option value="metric">Metric</option>
+  </select>
+
+  <div id="runSection">
+    <h2>Running Power Calculator (Imperial Units)</h2>
+    <label for="weight">Weight (lbs):</label>
+    <input type="number" id="weight" value="180" title="Enter your weight in pounds" placeholder="e.g. 150" />
+
+    <label for="ftp">Run FTP (mph):
+      <span class="tooltip-icon">&hellip;
+        <span class="tooltip-text">
+          Need your FTP? Use the FTP calculator below to estimate your Functional Threshold Pace (FTP) before entering it here.
+        </span>
+      </span>
+    </label>
+    <input type="number" id="ftp" value="8" title="Enter your threshold speed in mph" placeholder="e.g. 6" />
+
+    <label for="distance">Distance (miles):</label>
+    <input type="number" id="distance" value="50.599" title="Enter the distance in miles" placeholder="e.g. 1" />
+
+    <label for="elevation">Elevation Gain (feet):</label>
+    <input type="number" id="elevation" value="3497" title="Enter the elevation gain in feet" placeholder="e.g. 100" />
+
+    <label for="time">Time (hh:mm:ss):</label>
+    <input type="text" id="time" value="12:52:20" title="Enter the time in hh:mm:ss format" placeholder="00:00:00" pattern="^\\d{2}:\\d{2}:\\d{2}$" class="monospace-time" />
+
+    <button type="button" onclick="calculatePower()">Calculate Run Power</button>
+    <div id="output"></div>
+    <hr/>
+    <p><strong>Running FTP:</strong> Enter your average pace (min/mile) for a 45–60 min hard run.</p>
+    <label for="ftpRunPace">Average Pace (min:sec per mile):</label>
+    <input type="text" id="ftpRunPace" placeholder="00:00" pattern="^\\d{2}:\\d{2}$" class="monospace-pace" />
+    <button type="button" onclick="calculateFtpRun()">Calculate Running FTP Pace</button>
+    <div id="ftpCalcOutput"></div>
+    <hr/>
+    <h4>Estimate Run FTP from Any Distance</h4>
+    <p>Enter any run distance and time to estimate your Functional Threshold Pace (FTP). This is a rough estimate and less accurate than a dedicated test.</p>
+    <label for="runFtpEstDistance">Distance (miles):</label>
+    <input type="number" id="runFtpEstDistance" placeholder="e.g. 3.1" />
+    <label for="runFtpEstTime">Time (hh:mm:ss):</label>
+    <input type="text" id="runFtpEstTime" placeholder="00:00:00" pattern="^\\d{2}:\\d{2}:\\d{2}$" class="monospace-time" />
+    <button type="button" onclick="estimateRunFtpFromAnyDistance()">Estimate FTP</button>
+    <div id="runFtpEstOutput"></div>
+  </div>
+
+  <div id="vbtSection" class="section hidden">
+    <h3>VBT Powerlifting Calculator (Imperial Units)</h3>
+    <label for="vbtLoad">Load Lifted (lbs):</label>
+    <input type="number" id="vbtLoad" value="200" />
+
+    <label for="vbtDistance">Lift Displacement (feet):</label>
+    <input type="number" id="vbtDistance" value="1.5" />
+
+    <label for="vbtTime">Lift Time (seconds):</label>
+    <input type="number" step="0.01" id="vbtTime" value="1.0" />
+
+    <label for="contactTime">Ground Contact Time per Step (seconds):</label>
+    <input type="number" step="0.01" id="contactTime" value="0.25" />
+
+    <label for="strideDistance">Stride Distance (yards):</label>
+    <input type="number" step="0.01" id="strideDistance" value="1.3" />
+
+    <button type="button" onclick="calculateVBT()">Calculate VBT Power</button>
+    <div id="vbtOutput"></div>
+  </div>
+
+  <div id="ftpSection" class="section hidden">
+    <h3>FTP Calculator</h3>
+  </div>
+
+  <div id="cyclingSection" class="section hidden">
+    <h3>Cycling Power Calculator</h3>
+    <p>Estimate your cycling power output based on physics and real-world parameters.</p>
+    <label for="cycleWeight">Rider Weight (kg):</label>
+    <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" />
+    <label for="bikeWeight">Bike + Gear Weight (kg):</label>
+    <input type="number" id="bikeWeight" value="8" placeholder="e.g. 8" />
+    <label for="cycleSpeed">Speed (km/h):</label>
+    <input type="number" id="cycleSpeed" value="35" placeholder="e.g. 35" />
+    <label for="cycleSlope">Slope (%):</label>
+    <input type="number" id="cycleSlope" value="0" placeholder="e.g. 5" />
+    <label for="cycleSurface">Surface Type:</label>
+    <select id="cycleSurface">
+      <option value="0.005">Asphalt (slick tires)</option>
+      <option value="0.0063">Asphalt (knobby tires)</option>
+      <option value="0.002">Concrete (slick tires)</option>
+      <option value="0.0025">Concrete (knobby tires)</option>
+      <option value="0.006">Gravel (slick tires)</option>
+      <option value="0.0076">Gravel (knobby tires)</option>
+      <option value="0.007">Grass (slick tires)</option>
+      <option value="0.0089">Grass (knobby tires)</option>
+      <option value="0.02">Off-road (slick tires)</option>
+      <option value="0.0253">Off-road (knobby tires)</option>
+      <option value="0.03">Sand (slick tires)</option>
+      <option value="0.038">Sand (knobby tires)</option>
+    </select>
+    <label for="cyclePosition">Riding Position:</label>
+    <select id="cyclePosition">
+      <option value="0.408">Tops</option>
+      <option value="0.324">Hoods</option>
+      <option value="0.307">Drops</option>
+      <option value="0.2914">Aerobars</option>
+    </select>
+    <label for="cycleWind">Wind Speed (km/h):</label>
+    <input type="number" id="cycleWind" value="0" placeholder="e.g. 0 (headwind positive, tailwind negative)" />
+    <label for="cycleElevation">Elevation (meters above sea level):</label>
+    <input type="number" id="cycleElevation" value="0" placeholder="e.g. 0" />
+    <label for="cycleChain">Chain Condition:</label>
+    <select id="cycleChain">
+      <option value="0.015">Pulleys (1.5%) + New, oiled chain (3%)</option>
+      <option value="0.016">Pulleys (1.5%) + Dry chain (4%)</option>
+      <option value="0.017">Pulleys (1.5%) + Old, dry chain (5%)</option>
+    </select>
+    <label for="cycleTime">Ride Time (minutes):</label>
+    <input type="number" id="cycleTime" value="60" placeholder="e.g. 60" />
+    <button type="button" onclick="calculateCyclingPower()">Calculate Cycling Power</button>
+    <div id="cyclingOutput"></div>
+    <hr/>
+    <p><strong>Cycling FTP:</strong> Enter your best 20-minute power (watts) or 45–60 minute power. 20-min FTP = 20-min power × 0.95.</p>
+    <label for="ftpCycling20">20-min Power (watts):</label>
+    <input type="number" id="ftpCycling20" placeholder="e.g. 250" />
+    <button type="button" onclick="calculateFtpCycling20()">Calculate Cycling FTP (20-min)</button>
+    <br/>
+    <label for="ftpCycling60">45–60 min Power (watts):</label>
+    <input type="number" id="ftpCycling60" placeholder="e.g. 230" />
+    <button type="button" onclick="calculateFtpCycling60()">Calculate Cycling FTP (45–60 min)</button>
+  </div>
+
+  <div id="swimSection" class="section hidden">
+    <h3>Swimming Power Calculator</h3>
+    <p>Estimate your average swimming power and pace.</p>
+    <label for="swimDistance">Distance (meters):</label>
+    <input type="number" id="swimDistance" value="1000" placeholder="e.g. 1000" />
+    <label for="swimTime">Time (mm:ss):</label>
+    <input type="text" id="swimTime" value="20:00" placeholder="00:00" pattern="^\\d{2}:\\d{2}$" class="monospace-pace" />
+    <label for="swimWeight">Body Weight (kg, optional):</label>
+    <input type="number" id="swimWeight" placeholder="e.g. 70" />
+    <button type="button" onclick="calculateSwimPower()">Calculate Swimming Power</button>
+    <div id="swimOutput"></div>
+    <hr/>
+    <p><strong>Swimming FTP:</strong> Enter your distance for a 30 or 60 min maximal swim.</p>
+    <label for="ftpSwim30">30-min Distance (meters):</label>
+    <input type="number" id="ftpSwim30" placeholder="e.g. 1000" />
+    <button type="button" onclick="calculateFtpSwim30()">Calculate 30-min Swim FTP</button>
+    <br/>
+    <label for="ftpSwim60">60-min Distance (meters):</label>
+    <input type="number" id="ftpSwim60" placeholder="e.g. 1900" />
+    <button type="button" onclick="calculateFtpSwim60()">Calculate 60-min Swim FTP</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

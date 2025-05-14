@@ -1,0 +1,75 @@
+body {
+  font-family: Arial;
+  padding: 20px;
+  max-width: 800px;
+  margin: auto;
+}
+label,
+input {
+  display: block;
+  margin-top: 10px;
+}
+button {
+  margin-top: 20px;
+}
+.section {
+  margin-top: 40px;
+  border-top: 1px solid #ccc;
+  padding-top: 20px;
+}
+#output, #vbtOutput, #cyclingOutput, #swimOutput {
+  margin-top: 20px;
+  font-weight: bold;
+}
+.tooltip-icon {
+  display: inline-block;
+  position: relative;
+  cursor: pointer;
+  color: #555;
+  font-size: 1em;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.tooltip-text {
+  visibility: hidden;
+  width: 320px;
+  background-color: #222;
+  color: #fff;
+  text-align: left;
+  border-radius: 6px;
+  padding: 8px 12px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%;
+  left: 50%;
+  margin-left: -160px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  font-size: 0.95em;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.tooltip-icon:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+.monospace-time {
+  width: 110px;
+  text-align: center;
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+.monospace-pace {
+  width: 80px;
+  text-align: center;
+  font-family: monospace;
+  letter-spacing: 1px;
+}
+.ml-20 {
+  margin-left: 20px;
+}
+.ml-4 {
+  margin-left: 4px;
+}
+.hidden {
+  display: none;
+}
