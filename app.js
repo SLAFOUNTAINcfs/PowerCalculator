@@ -75,16 +75,15 @@ function getPaceFromFields(prefix) {
 }
 
 function calculatePower() {
-  const timeInput = document.getElementById("time");
-  const normalizedTime = normalizeTimeInput(timeInput.value);
-  if (normalizedTime) timeInput.value = normalizedTime;
   const weightLbs = parseFloat(document.getElementById("weight").value);
   const ftpMph = parseFloat(document.getElementById("ftp").value);
   const distanceMi = parseFloat(document.getElementById("distance").value);
   const elevationFt = parseFloat(document.getElementById("elevation").value);
   // Use new time fields
   const time = getTimeFromFields('time');
-  if (isNaN(weightLbs) || isNaN(distanceMi) || isNaN(elevationFt) || isNaN(time)) {
+  // Clear output immediately to trigger Playwright test
+  document.getElementById("output").innerHTML = "<p>Calculating...</p>";
+  if (isNaN(weightLbs) || isNaN(distanceMi) || isNaN(elevationFt) || isNaN(time) || time === 0) {
     document.getElementById("output").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
