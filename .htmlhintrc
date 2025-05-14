@@ -1,0 +1,4 @@
+# .htmlhintrc
+{
+  "exclude": ["playwright-report/index.html"]
+}
