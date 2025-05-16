@@ -53,8 +53,8 @@
     <div id="output"></div>
     <hr/>
     <div id="ftpRunCalculator">
-      <p><strong>Running FTP:</strong> Enter your average pace (min/mile) for a 45–60 min hard run.</p>
-      <label for="ftpRunPaceM">Average Pace (min:sec per mile):</label>
+      <p><strong>Running FTP:</strong> Enter your average pace (<span id="ftpPaceUnitLabel">min/mile</span>) for a 45–60 min hard run.</p>
+      <label for="ftpRunPaceM">Average Pace (<span id="ftpPaceInputLabel">min:sec per mile</span>):</label>
       <div class="time-fields">
         <input type="number" id="ftpRunPaceM" min="0" max="59" class="pace-input" placeholder="mm" title="Minutes" /> :
         <input type="number" id="ftpRunPaceS" min="0" max="59" class="pace-input" placeholder="ss" title="Seconds" />
@@ -65,11 +65,11 @@
   </div>
 
   <div id="vbtSection" class="section hidden">
-    <h3>VBT Powerlifting Calculator (Imperial Units)</h3>
-    <label for="vbtLoad">Load Lifted (lbs):</label>
+    <h3 id="vbtTitle">VBT Powerlifting Calculator (Imperial Units)</h3>
+    <label for="vbtLoad" id="vbtLoadLabel">Load Lifted (lbs):</label>
     <input type="number" id="vbtLoad" value="200" />
 
-    <label for="vbtDistance">Lift Displacement (feet):</label>
+    <label for="vbtDistance" id="vbtDistanceLabel">Lift Displacement (feet):</label>
     <input type="number" id="vbtDistance" value="1.5" />
 
     <label for="vbtTime">Lift Time (seconds):</label>
@@ -78,7 +78,7 @@
     <label for="contactTime">Ground Contact Time per Step (seconds):</label>
     <input type="number" step="0.01" id="contactTime" value="0.25" />
 
-    <label for="strideDistance">Stride Distance (yards):</label>
+    <label for="strideDistance" id="vbtStrideLabel">Stride Distance (yards):</label>
     <input type="number" step="0.01" id="strideDistance" value="1.3" />
 
     <button type="button" onclick="calculateVBT()">Calculate VBT Power</button>
@@ -194,6 +194,26 @@
         var event = new Event('change');
         select.dispatchEvent(event);
       }
+      updateFtpPaceLabels();
+      updateVbtLabels();
+    });
+
+    function updateFtpPaceLabels() {
+      const unit = document.getElementById('unitToggle')?.value || 'imperial';
+      document.getElementById('ftpPaceUnitLabel').textContent = unit === 'imperial' ? 'min/mile' : 'min/km';
+      document.getElementById('ftpPaceInputLabel').textContent = unit === 'imperial' ? 'min:sec per mile' : 'min:sec per km';
+    }
+    document.getElementById('unitToggle').addEventListener('change', updateFtpPaceLabels);
+
+    function updateVbtLabels() {
+      const unit = document.getElementById('unitToggle')?.value || 'imperial';
+      document.getElementById('vbtTitle').textContent = unit === 'imperial' ? 'VBT Powerlifting Calculator (Imperial Units)' : 'VBT Powerlifting Calculator (Metric Units)';
+      document.getElementById('vbtLoadLabel').textContent = unit === 'imperial' ? 'Load Lifted (lbs):' : 'Load Lifted (kg):';
+      document.getElementById('vbtDistanceLabel').textContent = unit === 'imperial' ? 'Lift Displacement (feet):' : 'Lift Displacement (meters):';
+      document.getElementById('vbtStrideLabel').textContent = unit === 'imperial' ? 'Stride Distance (yards):' : 'Stride Distance (meters):';
+    }
+    document.getElementById('unitToggle').addEventListener('change', function() {
+      updateVbtLabels();
     });
   </script>
 </body>

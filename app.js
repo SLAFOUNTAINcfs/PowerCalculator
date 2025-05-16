@@ -76,21 +76,46 @@ function getPaceFromFields(prefix) {
 
 function calculatePower() {
   const weightLbs = parseFloat(document.getElementById("weight").value);
-  const ftpMph = parseFloat(document.getElementById("ftp").value);
-  const distanceMi = parseFloat(document.getElementById("distance").value);
-  const elevationFt = parseFloat(document.getElementById("elevation").value);
-  // Use new time fields
+  const ftpInput = parseFloat(document.getElementById("ftp").value);
+  const distanceInput = parseFloat(document.getElementById("distance").value);
+  const elevationInput = parseFloat(document.getElementById("elevation").value);
+  const unit = document.getElementById('unitToggle')?.value || 'imperial';
+  let weight, distance, elevation, ftp, speed, speedDisplay, paceDisplay, distanceUnit, elevationUnit, speedUnit, paceUnit;
+  if (unit === 'imperial') {
+    weight = weightLbs;
+    distance = distanceInput;
+    elevation = elevationInput;
+    ftp = ftpInput;
+    speedUnit = 'mph';
+    paceUnit = 'per mile';
+    distanceUnit = 'miles';
+    elevationUnit = 'feet';
+    speed = distance / (getTimeFromFields('time') / 3600);
+    speedDisplay = speed.toFixed(2) + ' mph';
+    paceDisplay = `${(Math.floor(3600/speed/60))}:${(Math.round(3600/speed%60)).toString().padStart(2,'0')} per mile`;
+  } else {
+    weight = weightLbs * 0.453592;
+    distance = distanceInput * 1.60934;
+    elevation = elevationInput * 0.3048;
+    ftp = ftpInput * 1.60934;
+    speedUnit = 'km/h';
+    paceUnit = 'per km';
+    distanceUnit = 'km';
+    elevationUnit = 'meters';
+    speed = distance / (getTimeFromFields('time') / 3600);
+    speedDisplay = speed.toFixed(2) + ' km/h';
+    paceDisplay = `${(Math.floor(3600/speed/60))}:${(Math.round(3600/speed%60)).toString().padStart(2,'0')} per km`;
+  }
   const time = getTimeFromFields('time');
-  // Clear output immediately to trigger Playwright test
   document.getElementById("output").innerHTML = "<p>Calculating...</p>";
-  if (isNaN(weightLbs) || isNaN(distanceMi) || isNaN(elevationFt) || isNaN(time) || time === 0) {
+  if (isNaN(weightLbs) || isNaN(distanceInput) || isNaN(elevationInput) || isNaN(time) || time === 0) {
     document.getElementById("output").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
   const weightKg = weightLbs * 0.453592;
-  const distanceKm = distanceMi * 1.60934;
-  const elevationM = elevationFt * 0.3048;
-  const speedMph = distanceMi / (time / 3600);
+  const distanceKm = distanceInput * 1.60934;
+  const elevationM = elevationInput * 0.3048;
+  const speedMph = distanceInput / (time / 3600);
   const speedMs = distanceKm * 1000 / time;
   const powerWatts = (weightKg * speedMs * 9.8) + (elevationM * weightKg * 9.8 / (distanceKm * 1000));
   const totalSeconds = time;
@@ -99,12 +124,12 @@ function calculatePower() {
   const hourlyPowerKWh = powerWatts / 1000;
   const bitcoinProduced = energyUsedKWh / 155000;
   const accolade = getAccolade(powerWatts);
-  let calculatedFtpMph = ftpMph;
-  if (totalSeconds === 600 && distanceMi > 0) {
-    calculatedFtpMph = (distanceMi / (totalSeconds / 3600));
+  let calculatedFtp = ftp;
+  if (totalSeconds === 600 && distanceInput > 0) {
+    calculatedFtp = unit === 'imperial' ? (distanceInput / (totalSeconds / 3600)) : ((distanceInput * 1.60934) / (totalSeconds / 3600));
   }
   let ftpZonesHtml = '';
-  if (!isNaN(calculatedFtpMph) && calculatedFtpMph > 0) {
+  if (!isNaN(calculatedFtp) && calculatedFtp > 0) {
     const zones = [
       { name: 'Recovery', min: 0, max: 0.80, color: '#e0f7fa' },
       { name: 'Endurance', min: 0.80, max: 0.89, color: '#b2ebf2' },
@@ -114,27 +139,27 @@ function calculatePower() {
       { name: 'Repetition', min: 1.15, max: 1.30, color: '#00bcd4' },
       { name: 'Sprint', min: 1.30, max: 2.00, color: '#0097a7' }
     ];
-    const userSpeed = speedMph;
+    const userSpeed = speed;
     let userZone = null;
     ftpZonesHtml = `<tr><td colspan='2' style='background:#f5f5f5;text-align:center;'><strong>Training Zones (by % FTP)</strong></td></tr>`;
     zones.forEach(zone => {
-      const min = (calculatedFtpMph * zone.min).toFixed(2);
-      const max = (calculatedFtpMph * zone.max).toFixed(2);
+      const min = (calculatedFtp * zone.min).toFixed(2);
+      const max = (calculatedFtp * zone.max).toFixed(2);
       const inZone = userSpeed >= min && userSpeed < max;
       if (inZone) userZone = zone.name;
-      ftpZonesHtml += `<tr style='background:${inZone ? '#ffe082' : zone.color};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${min} - ${max} mph</td></tr>`;
+      ftpZonesHtml += `<tr style='background:${inZone ? '#ffe082' : zone.color};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${min} - ${max} ${speedUnit}</td></tr>`;
     });
     if (userZone) {
-      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} mph) is in the <span style='color:#ff9800;'>${userZone}</span> zone.</strong></td></tr>`;
+      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is in the <span style='color:#ff9800;'>${userZone}</span> zone.</strong></td></tr>`;
     } else {
-      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} mph) is above all standard zones.</strong></td></tr>`;
+      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is above all standard zones.</strong></td></tr>`;
     }
   }
   document.getElementById("output").innerHTML = `
     <table style="border-collapse:collapse;width:auto;max-width:100%;">
       <tbody>
-        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedMph.toFixed(2)} mph</td></tr>
-        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${(Math.floor(3600/speedMph/60))}:${(Math.round(3600/speedMph%60)).toString().padStart(2,'0')} per mile</td></tr>
+        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedDisplay}</td></tr>
+        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${paceDisplay}</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Run Power (average)</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Watts Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Hourly Power Output</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${hourlyPowerKWh.toFixed(4)} kWh/hour</td></tr>
@@ -157,8 +182,8 @@ function calculatePower() {
       document.getElementById("output").innerHTML = `
         <table style="border-collapse:collapse;width:auto;max-width:100%;">
           <tbody>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedMph.toFixed(2)} mph</td></tr>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${(Math.floor(3600/speedMph/60))}:${(Math.round(3600/speedMph%60)).toString().padStart(2,'0')} per mile</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedDisplay}</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${paceDisplay}</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Run Power (average)</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Watts Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Hourly Power Output</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${hourlyPowerKWh.toFixed(4)} kWh/hour</td></tr>
@@ -301,6 +326,35 @@ function estimateRunFtpFromAnyDistance() {
     <p><strong>Estimated FTP (Any Distance):</strong> ${estimatedFtp.toFixed(1)} ${unitLabel}</p>
     <p><strong>Accolade:</strong> ${accolade}</p>
   `;
+}
+
+function calculateVBT() {
+  const unit = document.getElementById('unitToggle')?.value || 'imperial';
+  let load = parseFloat(document.getElementById("vbtLoad").value);
+  let distance = parseFloat(document.getElementById("vbtDistance").value);
+  let time = parseFloat(document.getElementById("vbtTime").value);
+  let contactTime = parseFloat(document.getElementById("contactTime").value);
+  let strideDistance = parseFloat(document.getElementById("strideDistance").value);
+  let loadUnit = 'lbs', distanceUnit = 'feet', strideUnit = 'yards';
+  if (unit === 'metric') {
+    // Convert to metric
+    load = load * 0.453592; // lbs to kg
+    distance = distance * 0.3048; // feet to meters
+    strideDistance = strideDistance * 0.9144; // yards to meters
+    loadUnit = 'kg';
+    distanceUnit = 'meters';
+    strideUnit = 'meters';
+  }
+  if ([load, distance, time, contactTime, strideDistance].some(isNaN) || time === 0) {
+    document.getElementById("vbtOutput").innerHTML = "<p>Please enter valid inputs.</p>";
+    return;
+  }
+  // Simple power calculation: Power = (Force x Distance) / Time
+  // Force = mass * g (g = 9.8 m/s^2)
+  const force = load * 9.8;
+  const power = (force * distance) / time;
+  document.getElementById("vbtOutput").innerHTML = `<p><strong>Estimated VBT Power:</strong> ${power.toFixed(1)} W</p>
+    <p><strong>Inputs:</strong> Load: ${load.toFixed(2)} ${loadUnit}, Displacement: ${distance.toFixed(2)} ${distanceUnit}, Time: ${time} s, Stride: ${strideDistance.toFixed(2)} ${strideUnit}</p>`;
 }
 
 function toggleUnits() {
