@@ -181,9 +181,20 @@ function calculateFtpRun() {
     document.getElementById("ftpCalcOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  // FTP pace in mph = 3600 / paceSeconds
-  const ftpMph = 3600 / paceSeconds;
-  document.getElementById("ftpCalcOutput").innerHTML = `<p><strong>Estimated Running FTP:</strong> ${ftpMph.toFixed(2)} mph</p>`;
+  // Detect unit system
+  const unit = document.getElementById('unitToggle')?.value || 'imperial';
+  let ftp;
+  let unitLabel;
+  if (unit === 'imperial') {
+    // FTP pace in mph = 3600 / paceSeconds
+    ftp = 3600 / paceSeconds;
+    unitLabel = 'mph';
+  } else {
+    // FTP pace in km/h = 3600 / paceSeconds * 1.60934
+    ftp = (3600 / paceSeconds) * 1.60934;
+    unitLabel = 'km/h';
+  }
+  document.getElementById("ftpCalcOutput").innerHTML = `<p><strong>Estimated Running FTP:</strong> ${ftp.toFixed(2)} ${unitLabel}</p>`;
 }
 
 function calculateCyclingPower() {
@@ -269,12 +280,25 @@ function estimateRunFtpFromAnyDistance() {
     document.getElementById("runFtpEstOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  // FTP estimate: speed (mi/hr) * 0.9
-  const speedMph = distance / (time / 3600);
-  const estimatedFtp = speedMph * 0.9;
+  // Detect unit system
+  const unit = document.getElementById('unitToggle')?.value || 'imperial';
+  let speed;
+  let estimatedFtp;
+  let unitLabel;
+  if (unit === 'imperial') {
+    // speed in mph
+    speed = distance / (time / 3600);
+    estimatedFtp = speed * 0.9;
+    unitLabel = 'mph';
+  } else {
+    // speed in km/h
+    speed = (distance * 1.60934) / (time / 3600);
+    estimatedFtp = speed * 0.9;
+    unitLabel = 'km/h';
+  }
   const accolade = getAccolade(estimatedFtp);
   document.getElementById("runFtpEstOutput").innerHTML = `
-    <p><strong>Estimated FTP (Any Distance):</strong> ${estimatedFtp.toFixed(1)} W</p>
+    <p><strong>Estimated FTP (Any Distance):</strong> ${estimatedFtp.toFixed(1)} ${unitLabel}</p>
     <p><strong>Accolade:</strong> ${accolade}</p>
   `;
 }
