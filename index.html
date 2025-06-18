@@ -87,7 +87,7 @@
 
   <div id="cyclingSection" class="section hidden">
     <h3>Cycling Power Calculator</h3>
-        <p>Estimate your cycling power effort zonebased real-world parameters.</p>
+    <p>Estimate your cycling power effort zone based on real-world parameters.</p>
     <div id="ftpCyclingCalculator">
       <p><strong>Cycling FTP:</strong> Enter your best 45–60 minute cycle session power (watts).</p>
       <label for="ftpCycling60">45–60 min Power (watts):</label>
@@ -97,8 +97,8 @@
     <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" />
     <label for="bikeWeight">Bike + Gear Weight (kg):</label>
     <input type="number" id="bikeWeight" value="8" placeholder="e.g. 8" />
-    <label for="cycleSpeed">Speed (km/h):</label>
-    <input type="number" id="cycleSpeed" value="35" placeholder="e.g. 35" />
+    <label for="cycleDistance" id="cycleDistanceLabel">Distance (km):</label>
+    <input type="number" id="cycleDistance" value="40" placeholder="e.g. 40" />
     <label for="cycleSlope">Slope (%):</label>
     <input type="number" id="cycleSlope" value="0" placeholder="e.g. 5" />
     <label for="cycleSurface">Surface Type:</label>    
@@ -138,7 +138,7 @@
     <button type="button" onclick="calculateCyclingPower()">Calculate Cycling Power</button>
     <div id="cyclingOutput"></div>
     <hr/>
-        <div id="ftpCyclingCalculator">
+    <div id="ftpCyclingCalculator">
       <p><strong>Cycling FTP:</strong> Enter your best 20-minute power (watts). 20-min FTP = 20-min power × 0.95.</p>
       <label for="ftpCycling20">20-min Power (watts):</label>
       <input type="number" id="ftpCycling20" placeholder="e.g. 250" />
@@ -216,6 +216,14 @@
     document.getElementById('unitToggle').addEventListener('change', function() {
       updateVbtLabels();
     });
+
+    function updateCyclingLabels() {
+      const unit = document.getElementById('unitToggle')?.value || 'imperial';
+      document.getElementById('cycleDistanceLabel').textContent = unit === 'imperial' ? 'Distance (miles):' : 'Distance (km):';
+      document.getElementById('cycleDistance').placeholder = unit === 'imperial' ? 'e.g. 25' : 'e.g. 40';
+    }
+    document.getElementById('unitToggle').addEventListener('change', updateCyclingLabels);
+    document.addEventListener('DOMContentLoaded', updateCyclingLabels);
   </script>
 </body>
 </html>

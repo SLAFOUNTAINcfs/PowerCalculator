@@ -141,18 +141,27 @@ function calculatePower() {
     ];
     const userSpeed = speed;
     let userZone = null;
+    let userZoneIndex = null;
+    let belowAll = false, aboveAll = false;
     ftpZonesHtml = `<tr><td colspan='2' style='background:#f5f5f5;text-align:center;'><strong>Running FTP Training Zones</strong></td></tr>`;
-    zones.forEach(zone => {
+    zones.forEach((zone, i) => {
       const min = (calculatedFtp * zone.min).toFixed(2);
       const max = (calculatedFtp * zone.max).toFixed(2);
       const inZone = userSpeed >= min && userSpeed < max;
-      if (inZone) userZone = zone.name;
-      ftpZonesHtml += `<tr style='background:${inZone ? '#ffe082' : zone.color};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${min} - ${max} ${speedUnit}</td></tr>`;
+      let rowStyle = zone.color;
+      if (inZone) { userZone = zone.name; userZoneIndex = i; rowStyle = '#ffe082'; }
+      // If below all, highlight first row
+      if (belowAll && i === 0) { rowStyle = '#ffcccb'; }
+      // If above all, highlight last row
+      if (aboveAll && i === zones.length-1) { rowStyle = '#ffcccb'; }
+      ftpZonesHtml += `<tr style='background:${rowStyle};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${min} - ${max} ${speedUnit}</td></tr>`;
     });
     if (userZone) {
       ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is in the <span style='color:#ff9800;'>${userZone}</span> zone.</strong></td></tr>`;
-    } else {
-      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is above all standard zones.</strong></td></tr>`;
+    } else if (belowAll) {
+      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong><span style='color:#d32f2f;'>Healing is a slow process, even slower if you are not a slow ride slow!</span>.</strong></td></tr>`;
+    } else if (aboveAll) {
+      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is <span style='color:#d32f2f;'>SLOW DOWN!, This is well outside your current FTP zones</span>.</strong></td></tr>`;
     }
   }
   document.getElementById("output").innerHTML = `
@@ -226,59 +235,87 @@ function calculateCyclingPower() {
   const unit = document.getElementById('unitToggle')?.value || 'imperial';
   let weight = parseFloat(document.getElementById("cycleWeight").value);
   let bikeWeight = parseFloat(document.getElementById("bikeWeight").value);
-  let speed = parseFloat(document.getElementById("cycleSpeed").value);
+  let distance = parseFloat(document.getElementById("cycleDistance").value);
   const slope = parseFloat(document.getElementById("cycleSlope").value);
   const wind = parseFloat(document.getElementById("cycleWind").value);
   const elevation = parseFloat(document.getElementById("cycleElevation").value);
-  const time = parseFloat(document.getElementById("cycleTime").value);
-  if ([weight, bikeWeight, speed, slope, wind, elevation, time].some(isNaN)) {
+  const timeMin = parseFloat(document.getElementById("cycleTime").value);
+  if ([weight, bikeWeight, distance, slope, wind, elevation, timeMin].some(isNaN) || timeMin === 0) {
     document.getElementById("cyclingOutput").innerHTML = "<p>Please enter valid inputs.</p>";
     return;
   }
-  // Convert to imperial if needed
   if (unit === 'imperial') {
-    // Convert lbs to kg, mph to km/h, feet to meters
     weight = weight * 0.453592;
     bikeWeight = bikeWeight * 0.453592;
-    speed = speed * 1.60934;
+    distance = distance * 1.60934; // miles to km
   }
-  // Simple cycling power estimate (not physics-accurate)
+  const timeH = timeMin / 60;
+  const avgSpeedKmh = distance / timeH;
+  const avgSpeedMph = avgSpeedKmh / 1.60934;
   const totalWeight = weight + bikeWeight;
-  const power = totalWeight * speed * (1 + slope/100) * 0.2;
-  // FTP input (from user, if available)
+  const power = totalWeight * avgSpeedKmh * (1 + slope/100) * 0.2;
   let ftp = parseFloat(document.getElementById("ftpCycling60")?.value);
   if (isNaN(ftp)) {
     ftp = parseFloat(document.getElementById("ftpCycling20")?.value);
     if (!isNaN(ftp)) ftp = ftp * 0.95;
   }
-  let ftpZonesHtml = '';
+  const zones = [
+    { name: 'Active Recovery', min: 0, max: 0.55, color: '#e0f7fa' },
+    { name: 'Endurance', min: 0.55, max: 0.75, color: '#b2ebf2' },
+    { name: 'Tempo', min: 0.76, max: 0.90, color: '#80deea' },
+    { name: 'Threshold', min: 0.91, max: 1.05, color: '#4dd0e1' },
+    { name: 'VO2 Max', min: 1.06, max: 1.20, color: '#26c6da' },
+    { name: 'Anaerobic Capacity', min: 1.21, max: 1.50, color: '#00bcd4' },
+    { name: 'Neuromuscular Power', min: 1.51, max: 10, color: '#0097a7' }
+  ];
+  let userZone = null;
+  let userZoneIndex = null;
+  let belowAll = false, aboveAll = false;
+  let ftpZonesHtml = `<tr><td colspan='4' style='background:#f5f5f5;text-align:center;'><strong>Cycling FTP Training Zones</strong></td></tr>`;
+  ftpZonesHtml += `<tr><th>Zone</th><th>Power Range (W)</th><th>Speed Range (${unit === 'imperial' ? 'mph' : 'km/h'})</th><th>Your Value</th></tr>`;
   if (!isNaN(ftp) && ftp > 0) {
-    const zones = [
-      { name: 'Active Recovery', min: 0, max: 0.55, color: '#e0f7fa' },
-      { name: 'Endurance', min: 0.55, max: 0.75, color: '#b2ebf2' },
-      { name: 'Tempo', min: 0.76, max: 0.90, color: '#80deea' },
-      { name: 'Threshold', min: 0.91, max: 1.05, color: '#4dd0e1' },
-      { name: 'VO2 Max', min: 1.06, max: 1.20, color: '#26c6da' },
-      { name: 'Anaerobic Capacity', min: 1.21, max: 1.50, color: '#00bcd4' },
-      { name: 'Neuromuscular Power', min: 1.51, max: 10, color: '#0097a7' }
-    ];
-    const userPower = power;
-    let userZone = null;
-    ftpZonesHtml = `<tr><td colspan='2' style='background:#f5f5f5;text-align:center;'><strong>Cycling FTP Training Zones</strong></td></tr>`;
-    zones.forEach(zone => {
-      const min = (ftp * zone.min).toFixed(0);
-      const max = (ftp * zone.max).toFixed(0);
-      const inZone = userPower >= min && userPower < max;
-      if (inZone) userZone = zone.name;
-      ftpZonesHtml += `<tr style='background:${inZone ? '#ffe082' : zone.color};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${min} - ${max} W</td></tr>`;
-    });
-    if (userZone) {
-      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your power (${userPower.toFixed(1)} W) is in the <span style='color:#ff9800;'>${userZone}</span> zone.</strong></td></tr>`;
+    // Find if user is below all or above all zones
+    const minWAll = (ftp * zones[0].min);
+    const maxWAll = (ftp * zones[zones.length-1].max);
+    if (power < minWAll) belowAll = true;
+    if (power >= maxWAll) aboveAll = true;
+  }
+  zones.forEach((zone, i) => {
+    let minW = '', maxW = '', minSpeed = '', maxSpeed = '', userVal = '', rowStyle = zone.color;
+    if (!isNaN(ftp) && ftp > 0) {
+      minW = (ftp * zone.min).toFixed(0);
+      maxW = (ftp * zone.max).toFixed(0);
+      const minSpeedKmh = avgSpeedKmh * (zone.min || 0.01); // avoid 0
+      const maxSpeedKmh = avgSpeedKmh * zone.max;
+      minSpeed = unit === 'imperial' ? (minSpeedKmh / 1.60934).toFixed(1) : minSpeedKmh.toFixed(1);
+      maxSpeed = unit === 'imperial' ? (maxSpeedKmh / 1.60934).toFixed(1) : maxSpeedKmh.toFixed(1);
+      const userPower = power;
+      const inZone = userPower >= minW && userPower < maxW;
+      if (inZone) { userZone = zone.name; userZoneIndex = i; rowStyle = '#ffe082'; }
+      // If below all, highlight first row
+      if (belowAll && i === 0) { rowStyle = '#ffcccb'; userVal = `<span style='color:#d32f2f;'>Below all zones</span>`; }
+      // If above all, highlight last row
+      if (aboveAll && i === zones.length-1) { rowStyle = '#ffcccb'; userVal = `<span style='color:#d32f2f;'>Above all zones</span>`; }
+      if (inZone) userVal = `<span style='color:#ff9800;'>${userPower.toFixed(1)} W, ${unit === 'imperial' ? avgSpeedMph.toFixed(1) + ' mph' : avgSpeedKmh.toFixed(1) + ' km/h'}</span>`;
+      ftpZonesHtml += `<tr style='background:${rowStyle};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>${minW} - ${maxW}</td><td>${minSpeed} - ${maxSpeed}</td><td>${userVal}</td></tr>`;
     } else {
-      ftpZonesHtml += `<tr><td colspan='2' style='background:#fffde7;'><strong>Your power (${userPower.toFixed(1)} W) is above all standard zones.</strong></td></tr>`;
+      userVal = `${power.toFixed(1)} W, ${unit === 'imperial' ? avgSpeedMph.toFixed(1) + ' mph' : avgSpeedKmh.toFixed(1) + ' km/h'}`;
+      ftpZonesHtml += `<tr style='background:${rowStyle};'><td>${zone.name} (${(zone.min*100).toFixed(0)}-${(zone.max*100).toFixed(0)}% FTP)</td><td>—</td><td>—</td><td>${userVal}</td></tr>`;
+    }
+  });
+  // Calculate userSpeed and speedUnit for summary
+  const userSpeed = unit === 'imperial' ? avgSpeedMph : avgSpeedKmh;
+  const speedUnit = unit === 'imperial' ? 'mph' : 'km/h';
+  if (!isNaN(ftp) && ftp > 0) {
+    if (userZone) {
+      ftpZonesHtml += `<tr><td colspan='4' style='background:#fffde7;'><strong>Your speed (${userSpeed.toFixed(2)} ${speedUnit}) is in the <span style='color:#ff9800;'>${userZone}</span> zone.</strong></td></tr>`;
+    } else if (belowAll) {
+      ftpZonesHtml += `<tr><td colspan='4' style='background:#fffde7;'><strong><span style='color:#d32f2f;'>Healing is a slow process, even slower if you are not cannot handle being passed by others!</span></strong></td></tr>`;
+    } else if (aboveAll) {
+      ftpZonesHtml += `<tr><td colspan='4' style='background:#fffde7;'><strong><span style='color:#d32f2f;'>${userSpeed.toFixed(2)} ${speedUnit} is too fast! This is well outside your current FTP zones.</span></strong></td></tr>`;
     }
   }
-  document.getElementById("cyclingOutput").innerHTML = `<p><strong>Estimated Cycling Power:</strong> ${power.toFixed(1)} W</p>${ftpZonesHtml ? `<table style='border-collapse:collapse;width:auto;max-width:100%;margin-top:12px;'><tbody>${ftpZonesHtml}</tbody></table>` : ''}`;
+  document.getElementById("cyclingOutput").innerHTML = `<p><strong>Estimated Cycling Power:</strong> ${power.toFixed(1)} W<br><strong>Average Speed:</strong> ${unit === 'imperial' ? avgSpeedMph.toFixed(1) + ' mph' : avgSpeedKmh.toFixed(1) + ' km/h'}</p><table style='border-collapse:collapse;width:auto;max-width:100%;margin-top:12px;'><tbody>${ftpZonesHtml}</tbody></table>`;
 }
 
 function calculateFtpCycling20() {
