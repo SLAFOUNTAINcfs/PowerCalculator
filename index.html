@@ -87,7 +87,12 @@
 
   <div id="cyclingSection" class="section hidden">
     <h3>Cycling Power Calculator</h3>
-    <p>Estimate your cycling power output based on physics and real-world parameters.</p>
+        <p>Estimate your cycling power effort zonebased real-world parameters.</p>
+    <div id="ftpCyclingCalculator">
+      <p><strong>Cycling FTP:</strong> Enter your best 45–60 minute cycle session power (watts).</p>
+      <label for="ftpCycling60">45–60 min Power (watts):</label>
+      <input type="number" id="ftpCycling60" placeholder="e.g. 230" />
+    </div>
     <label for="cycleWeight">Rider Weight (kg):</label>
     <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" />
     <label for="bikeWeight">Bike + Gear Weight (kg):</label>
@@ -96,7 +101,7 @@
     <input type="number" id="cycleSpeed" value="35" placeholder="e.g. 35" />
     <label for="cycleSlope">Slope (%):</label>
     <input type="number" id="cycleSlope" value="0" placeholder="e.g. 5" />
-    <label for="cycleSurface">Surface Type:</label>
+    <label for="cycleSurface">Surface Type:</label>    
     <select id="cycleSurface">
       <option value="0.005">Asphalt (slick tires)</option>
       <option value="0.0063">Asphalt (knobby tires)</option>
@@ -133,15 +138,11 @@
     <button type="button" onclick="calculateCyclingPower()">Calculate Cycling Power</button>
     <div id="cyclingOutput"></div>
     <hr/>
-    <div id="ftpCyclingCalculator">
-      <p><strong>Cycling FTP:</strong> Enter your best 20-minute power (watts) or 45–60 minute power. 20-min FTP = 20-min power × 0.95.</p>
+        <div id="ftpCyclingCalculator">
+      <p><strong>Cycling FTP:</strong> Enter your best 20-minute power (watts). 20-min FTP = 20-min power × 0.95.</p>
       <label for="ftpCycling20">20-min Power (watts):</label>
       <input type="number" id="ftpCycling20" placeholder="e.g. 250" />
       <button type="button" onclick="calculateFtpCycling20()">Calculate Cycling FTP (20-min)</button>
-      <br/>
-      <label for="ftpCycling60">45–60 min Power (watts):</label>
-      <input type="number" id="ftpCycling60" placeholder="e.g. 230" />
-      <button type="button" onclick="calculateFtpCycling60()">Calculate Cycling FTP (45–60 min)</button>
     </div>
   </div>
 
