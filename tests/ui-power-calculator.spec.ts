@@ -6,20 +6,16 @@ const APP_URL = 'file:///C:/Users/StephenLaFountain/source/repos/SLAFOUNTAINcfs/
 test.describe('Power Calculator UI', () => {
   test('Running Power Calculator fields and calculation', async ({ page }) => {
     await page.goto(APP_URL);
-    // Select Running Power Calculator
-    await page.selectOption('#calculatorSelect', 'run');
-    // Fill in fields
-    await page.fill('#weight', '180');
-    await page.fill('#ftp', '8');
-    await page.fill('#distance', '50.599');
-    await page.fill('#elevation', '3497');
-    await page.fill('#timeH', '12');
-    await page.fill('#timeM', '52');
-    await page.fill('#timeS', '20');
-    // Click calculate
-    await page.click('button:has-text("Calculate Run Power")');
-    // Check output
-    const output = page.locator('#output');
+    await page.selectOption('[data-testid="calculator-select"]', 'run');
+    await page.fill('[data-testid="weight-input"]', '180');
+    await page.fill('[data-testid="ftp-input"]', '8');
+    await page.fill('[data-testid="distance-input"]', '50.599');
+    await page.fill('[data-testid="elevation-input"]', '3497');
+    await page.fill('[data-testid="timeH-input"]', '12');
+    await page.fill('[data-testid="timeM-input"]', '52');
+    await page.fill('[data-testid="timeS-input"]', '20');
+    await page.click('[data-testid="calculate-run-power-btn"]');
+    const output = page.locator('[data-testid="run-output"]');
     await expect(output).toContainText('Speed');
     await expect(output).toContainText('Pace');
     await expect(output).toContainText('Run Power');
@@ -29,95 +25,88 @@ test.describe('Power Calculator UI', () => {
     await expect(output).toContainText('Estimated Value of Mined Bitcoin');
     await expect(output).toContainText('Accolade');
     await expect(output).toContainText('Training Zones');
-    // Add new output checks if new fields were added
-    // Example: await expect(output).toContainText('New Output Field');
   });
 
   test('Running FTP Pace calculator works', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'run');
-    await page.fill('#ftpRunPaceM', '7');
-    await page.fill('#ftpRunPaceS', '30');
-    await page.click('button:has-text("Calculate Running FTP Pace")');
-    await expect(page.locator('#ftpCalcOutput')).not.toBeEmpty();
-    // Add new checks for updated output if needed
+    await page.selectOption('[data-testid="calculator-select"]', 'run');
+    await page.fill('[data-testid="ftpRunPaceM-input"]', '7');
+    await page.fill('[data-testid="ftpRunPaceS-input"]', '30');
+    await page.click('[data-testid="calculate-ftp-run-btn"]');
+    await expect(page.locator('[data-testid="ftp-calc-output"]')).not.toBeEmpty();
   });
 
   test('Cycling Power Calculator calculates and displays all metrics', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'cycling');
-    await page.fill('#cycleWeight', '70');
-    await page.fill('#bikeWeight', '8');
-    await page.fill('#cycleDistance', '25');
-    await page.fill('#cycleSlope', '0');
-    await page.fill('#cycleWind', '0');
-    await page.fill('#cycleElevation', '0');
-    await page.fill('#cycleTime', '60');
-    await page.click('button:has-text("Calculate Cycling Power")');
-    const cyclingOutput = page.locator('#cyclingOutput');
+    await page.selectOption('[data-testid="calculator-select"]', 'cycling');
+    await page.fill('[data-testid="cycleWeight-input"]', '70');
+    await page.fill('[data-testid="bikeWeight-input"]', '8');
+    await page.fill('[data-testid="cycleDistance-input"]', '25');
+    await page.fill('[data-testid="cycleSlope-input"]', '0');
+    await page.fill('[data-testid="cycleWind-input"]', '0');
+    await page.fill('[data-testid="cycleElevation-input"]', '0');
+    await page.fill('[data-testid="cycleTime-input"]', '60');
+    await page.click('[data-testid="calculate-cycling-power-btn"]');
+    const cyclingOutput = page.locator('[data-testid="cycling-output"]');
     await expect(cyclingOutput).toContainText('Estimated Cycling Power:');
     await expect(cyclingOutput).toContainText('Average Speed:');
     await expect(cyclingOutput).toContainText('Cycling FTP Training Zones');
-    // Add new checks for updated cycling output fields if needed
   });
 
   test('Cycling FTP (20-min) calculator works', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'cycling');
-    await page.fill('#ftpCycling20', '250');
-    await page.click('button:has-text("Calculate Cycling FTP (20-min)")');
-    await expect(page.locator('#cyclingOutput')).toContainText('Cycling FTP (20-min):');
-    // Add new checks for updated FTP output if needed
+    await page.selectOption('[data-testid="calculator-select"]', 'cycling');
+    await page.fill('[data-testid="ftpCycling20-input"]', '250');
+    await page.click('[data-testid="calculate-ftp-cycling20-btn"]');
+    await expect(page.locator('[data-testid="cycling-output"]')).toContainText('Cycling FTP (20-min):');
   });
 
   test('Swimming Power Calculator calculates and displays all metrics', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'swim');
-    await page.fill('#swimDistance', '1000');
-    await page.fill('#swimTimeM', '20');
-    await page.fill('#swimTimeS', '0');
-    await page.click('button:has-text("Calculate Swimming Power")');
-    const swimOutput = page.locator('#swimOutput');
+    await page.selectOption('[data-testid="calculator-select"]', 'swim');
+    await page.fill('[data-testid="swimDistance-input"]', '1000');
+    await page.fill('[data-testid="swimTimeM-input"]', '20');
+    await page.fill('[data-testid="swimTimeS-input"]', '0');
+    await page.click('[data-testid="calculate-swim-power-btn"]');
+    const swimOutput = page.locator('[data-testid="swim-output"]');
     await expect(swimOutput).toContainText('Estimated Power (Swim):');
     await expect(swimOutput).toContainText('Accolade:');
-    // Add new checks for updated swim output fields if needed
   });
 
   test('Swimming FTP calculators work', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'swim');
-    await page.fill('#ftpSwim30', '1000');
-    await page.click('button:has-text("Calculate 30-min Swim FTP")');
-    await expect(page.locator('#swimOutput')).not.toBeEmpty();
-    await page.fill('#ftpSwim60', '1900');
-    await page.click('button:has-text("Calculate 60-min Swim FTP")');
-    await expect(page.locator('#swimOutput')).not.toBeEmpty();
-    // Add new checks for updated swim FTP output if needed
+    await page.selectOption('[data-testid="calculator-select"]', 'swim');
+    await page.fill('[data-testid="ftpSwim30-input"]', '1000');
+    await page.click('[data-testid="calculate-ftp-swim30-btn"]');
+    await expect(page.locator('[data-testid="swim-output"]')).not.toBeEmpty();
+    await page.fill('[data-testid="ftpSwim60-input"]', '1900');
+    await page.click('[data-testid="calculate-ftp-swim60-btn"]');
+    await expect(page.locator('[data-testid="swim-output"]')).not.toBeEmpty();
   });
 
   test('Estimate Run FTP (Any Distance) calculator works', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'runftpest');
-    await page.fill('#runFtpEstDistance', '3.1');
-    await page.fill('#runFtpEstTimeH', '0');
-    await page.fill('#runFtpEstTimeM', '25');
-    await page.fill('#runFtpEstTimeS', '0');
-    await page.click('button:has-text("Estimate FTP")');
-    const runFtpEstOutput = page.locator('#runFtpEstOutput');
+    await page.selectOption('[data-testid="calculator-select"]', 'runftpest');
+    await page.fill('[data-testid="runFtpEstDistance-input"]', '3.1');
+    await page.fill('[data-testid="runFtpEstTimeH-input"]', '0');
+    await page.fill('[data-testid="runFtpEstTimeM-input"]', '25');
+    await page.fill('[data-testid="runFtpEstTimeS-input"]', '0');
+    await page.click('[data-testid="estimate-run-ftp-btn"]');
+    const runFtpEstOutput = page.locator('[data-testid="runFtpEst-output"]');
     await expect(runFtpEstOutput).toContainText('Estimated FTP (Any Distance):');
     await expect(runFtpEstOutput).toContainText('Accolade:');
   });
 
   test('VBT Power Calculator calculates and displays all metrics', async ({ page }) => {
     await page.goto(APP_URL);
-    await page.selectOption('#calculatorSelect', 'vbt');
-    await page.fill('#vbtLoad', '100');
-    await page.fill('#vbtDistance', '2');
-    await page.fill('#vbtTime', '1.2');
-    await page.fill('#contactTime', '0.25');
-    await page.fill('#strideDistance', '1.5');
-    await page.click('button:has-text("Calculate VBT Power")');
-    const vbtOutput = page.locator('#vbtOutput');
+    await page.selectOption('[data-testid="calculator-select"]', 'vbt');
+    await page.fill('[data-testid="vbtLoad-input"]', '100');
+    await page.fill('[data-testid="vbtDistance-input"]', '2');
+    await page.fill('[data-testid="vbtTime-input"]', '1.2');
+    await page.fill('[data-testid="contactTime-input"]', '0.25');
+    await page.fill('[data-testid="strideDistance-input"]', '1.5');
+    await page.click('[data-testid="calculate-vbt-btn"]');
+    const vbtOutput = page.locator('[data-testid="vbt-output"]');
     await expect(vbtOutput).toContainText('Estimated VBT Power:');
     await expect(vbtOutput).toContainText('Inputs:');
   });

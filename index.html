@@ -8,7 +8,7 @@
 </head>
 <body>
   <label for="calculatorSelect"><strong>Select Calculator:</strong></label>
-  <select id="calculatorSelect" onchange="toggleCalculator()">
+  <select id="calculatorSelect" onchange="toggleCalculator()" data-testid="calculator-select">
     <option value="run">Running Power Calculator</option>
     <option value="vbt">VBT Powerlifting Calculator</option>
     <option value="cycling">Cycling Power Calculator</option>
@@ -17,7 +17,7 @@
   </select>
 
   <label for="unitToggle" class="ml-20"><strong>Units:</strong></label>
-  <select id="unitToggle" onchange="toggleUnits()" class="ml-4">
+  <select id="unitToggle" onchange="toggleUnits()" class="ml-4" data-testid="unit-toggle">
     <option value="imperial">Imperial</option>
     <option value="metric">Metric</option>
   </select>
@@ -25,7 +25,7 @@
   <div id="runSection" class="section hidden">
     <h2>Running Power Calculator (Imperial Units)</h2>
     <label for="weight">Weight (lbs):</label>
-    <input type="number" id="weight" value="180" title="Enter your weight in pounds" placeholder="e.g. 150" />
+    <input type="number" id="weight" value="180" title="Enter your weight in pounds" placeholder="e.g. 150" data-testid="weight-input" />
 
     <label for="ftp">Run FTP (mph):
       <span class="tooltip-icon">&hellip;
@@ -34,55 +34,55 @@
         </span>
       </span>
     </label>
-    <input type="number" id="ftp" value="8" title="Enter your threshold speed in mph" placeholder="e.g. 6" />
+    <input type="number" id="ftp" value="8" title="Enter your threshold speed in mph" placeholder="e.g. 6" data-testid="ftp-input" />
 
     <label for="distance">Distance (miles):</label>
-    <input type="number" id="distance" value="50.599" title="Enter the distance in miles" placeholder="e.g. 1" />
+    <input type="number" id="distance" value="50.599" title="Enter the distance in miles" placeholder="e.g. 1" data-testid="distance-input" />
 
     <label for="elevation">Elevation Gain (feet):</label>
-    <input type="number" id="elevation" value="3497" title="Enter the elevation gain in feet" placeholder="e.g. 100" />
+    <input type="number" id="elevation" value="3497" title="Enter the elevation gain in feet" placeholder="e.g. 100" data-testid="elevation-input" />
 
     <label for="timeH">Time (hh:mm:ss):</label>
     <div class="time-fields">
-      <input type="number" id="timeH" min="0" max="99" value="12" class="time-input" placeholder="hh" title="Hours" /> :
-      <input type="number" id="timeM" min="0" max="59" value="52" class="time-input" placeholder="mm" title="Minutes" /> :
-      <input type="number" id="timeS" min="0" max="59" value="20" class="time-input" placeholder="ss" title="Seconds" />
+      <input type="number" id="timeH" min="0" max="99" value="12" class="time-input" placeholder="hh" title="Hours" data-testid="timeH-input" /> :
+      <input type="number" id="timeM" min="0" max="59" value="52" class="time-input" placeholder="mm" title="Minutes" data-testid="timeM-input" /> :
+      <input type="number" id="timeS" min="0" max="59" value="20" class="time-input" placeholder="ss" title="Seconds" data-testid="timeS-input" />
     </div>
 
-    <button type="button" onclick="calculatePower()">Calculate Run Power</button>
-    <div id="output"></div>
+    <button type="button" onclick="calculatePower()" data-testid="calculate-run-power-btn">Calculate Run Power</button>
+    <div id="output" data-testid="run-output"></div>
     <hr/>
     <div id="ftpRunCalculator">
       <p><strong>Running FTP:</strong> Enter your average pace (<span id="ftpPaceUnitLabel">min/mile</span>) for a 45–60 min hard run.</p>
       <label for="ftpRunPaceM">Average Pace (<span id="ftpPaceInputLabel">min:sec per mile</span>):</label>
       <div class="time-fields">
-        <input type="number" id="ftpRunPaceM" min="0" max="59" class="pace-input" placeholder="mm" title="Minutes" /> :
-        <input type="number" id="ftpRunPaceS" min="0" max="59" class="pace-input" placeholder="ss" title="Seconds" />
+        <input type="number" id="ftpRunPaceM" min="0" max="59" class="pace-input" placeholder="mm" title="Minutes" data-testid="ftpRunPaceM-input" /> :
+        <input type="number" id="ftpRunPaceS" min="0" max="59" class="pace-input" placeholder="ss" title="Seconds" data-testid="ftpRunPaceS-input" />
       </div>
-      <button type="button" onclick="calculateFtpRun()">Calculate Running FTP Pace</button>
-      <div id="ftpCalcOutput"></div>
+      <button type="button" onclick="calculateFtpRun()" data-testid="calculate-ftp-run-btn">Calculate Running FTP Pace</button>
+      <div id="ftpCalcOutput" data-testid="ftp-calc-output"></div>
     </div>
   </div>
 
   <div id="vbtSection" class="section hidden">
     <h3 id="vbtTitle">VBT Powerlifting Calculator (Imperial Units)</h3>
     <label for="vbtLoad" id="vbtLoadLabel">Load Lifted (lbs):</label>
-    <input type="number" id="vbtLoad" value="200" />
+    <input type="number" id="vbtLoad" value="200" data-testid="vbtLoad-input" />
 
     <label for="vbtDistance" id="vbtDistanceLabel">Lift Displacement (feet):</label>
-    <input type="number" id="vbtDistance" value="1.5" />
+    <input type="number" id="vbtDistance" value="1.5" data-testid="vbtDistance-input" />
 
     <label for="vbtTime">Lift Time (seconds):</label>
-    <input type="number" step="0.01" id="vbtTime" value="1.0" />
+    <input type="number" step="0.01" id="vbtTime" value="1.0" data-testid="vbtTime-input" />
 
     <label for="contactTime">Ground Contact Time per Step (seconds):</label>
-    <input type="number" step="0.01" id="contactTime" value="0.25" />
+    <input type="number" step="0.01" id="contactTime" value="0.25" data-testid="contactTime-input" />
 
     <label for="strideDistance" id="vbtStrideLabel">Stride Distance (yards):</label>
-    <input type="number" step="0.01" id="strideDistance" value="1.3" />
+    <input type="number" step="0.01" id="strideDistance" value="1.3" data-testid="strideDistance-input" />
 
-    <button type="button" onclick="calculateVBT()">Calculate VBT Power</button>
-    <div id="vbtOutput"></div>
+    <button type="button" onclick="calculateVBT()" data-testid="calculate-vbt-btn">Calculate VBT Power</button>
+    <div id="vbtOutput" data-testid="vbt-output"></div>
   </div>
 
   <div id="cyclingSection" class="section hidden">
@@ -91,18 +91,18 @@
     <div id="ftpCyclingCalculator">
       <p><strong>Cycling FTP:</strong> Enter your best 45–60 minute cycle session power (watts).</p>
       <label for="ftpCycling60">45–60 min Power (watts):</label>
-      <input type="number" id="ftpCycling60" placeholder="e.g. 230" />
+      <input type="number" id="ftpCycling60" placeholder="e.g. 230" data-testid="ftpCycling60-input" />
     </div>
     <label for="cycleWeight">Rider Weight (kg):</label>
-    <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" />
+    <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" data-testid="cycleWeight-input" />
     <label for="bikeWeight">Bike + Gear Weight (kg):</label>
-    <input type="number" id="bikeWeight" value="8" placeholder="e.g. 8" />
+    <input type="number" id="bikeWeight" value="8" placeholder="e.g. 8" data-testid="bikeWeight-input" />
     <label for="cycleDistance" id="cycleDistanceLabel">Distance (km):</label>
-    <input type="number" id="cycleDistance" value="40" placeholder="e.g. 40" />
+    <input type="number" id="cycleDistance" value="40" placeholder="e.g. 40" data-testid="cycleDistance-input" />
     <label for="cycleSlope">Slope (%):</label>
-    <input type="number" id="cycleSlope" value="0" placeholder="e.g. 5" />
+    <input type="number" id="cycleSlope" value="0" placeholder="e.g. 5" data-testid="cycleSlope-input" />
     <label for="cycleSurface">Surface Type:</label>    
-    <select id="cycleSurface">
+    <select id="cycleSurface" data-testid="cycleSurface-select">
       <option value="0.005">Asphalt (slick tires)</option>
       <option value="0.0063">Asphalt (knobby tires)</option>
       <option value="0.002">Concrete (slick tires)</option>
@@ -117,32 +117,32 @@
       <option value="0.038">Sand (knobby tires)</option>
     </select>
     <label for="cyclePosition">Riding Position:</label>
-    <select id="cyclePosition">
+    <select id="cyclePosition" data-testid="cyclePosition-select">
       <option value="0.408">Tops</option>
       <option value="0.324">Hoods</option>
       <option value="0.307">Drops</option>
       <option value="0.2914">Aerobars</option>
     </select>
     <label for="cycleWind">Wind Speed (km/h):</label>
-    <input type="number" id="cycleWind" value="0" placeholder="e.g. 0 (headwind positive, tailwind negative)" />
+    <input type="number" id="cycleWind" value="0" placeholder="e.g. 0 (headwind positive, tailwind negative)" data-testid="cycleWind-input" />
     <label for="cycleElevation">Elevation (meters above sea level):</label>
-    <input type="number" id="cycleElevation" value="0" placeholder="e.g. 0" />
+    <input type="number" id="cycleElevation" value="0" placeholder="e.g. 0" data-testid="cycleElevation-input" />
     <label for="cycleChain">Chain Condition:</label>
-    <select id="cycleChain">
+    <select id="cycleChain" data-testid="cycleChain-select">
       <option value="0.015">Pulleys (1.5%) + New, oiled chain (3%)</option>
       <option value="0.016">Pulleys (1.5%) + Dry chain (4%)</option>
       <option value="0.017">Pulleys (1.5%) + Old, dry chain (5%)</option>
     </select>
     <label for="cycleTime">Ride Time (minutes):</label>
-    <input type="number" id="cycleTime" value="60" placeholder="e.g. 60" />
-    <button type="button" onclick="calculateCyclingPower()">Calculate Cycling Power</button>
-    <div id="cyclingOutput"></div>
+    <input type="number" id="cycleTime" value="60" placeholder="e.g. 60" data-testid="cycleTime-input" />
+    <button type="button" onclick="calculateCyclingPower()" data-testid="calculate-cycling-power-btn">Calculate Cycling Power</button>
+    <div id="cyclingOutput" data-testid="cycling-output"></div>
     <hr/>
     <div id="ftpCyclingCalculator">
       <p><strong>Cycling FTP:</strong> Enter your best 20-minute power (watts). 20-min FTP = 20-min power × 0.95.</p>
       <label for="ftpCycling20">20-min Power (watts):</label>
-      <input type="number" id="ftpCycling20" placeholder="e.g. 250" />
-      <button type="button" onclick="calculateFtpCycling20()">Calculate Cycling FTP (20-min)</button>
+      <input type="number" id="ftpCycling20" placeholder="e.g. 250" data-testid="ftpCycling20-input" />
+      <button type="button" onclick="calculateFtpCycling20()" data-testid="calculate-ftp-cycling20-btn">Calculate Cycling FTP (20-min)</button>
     </div>
   </div>
 
@@ -150,40 +150,40 @@
     <h3>Swimming Power Calculator</h3>
     <p>Estimate your average swimming power and pace.</p>
     <label for="swimDistance">Distance (meters):</label>
-    <input type="number" id="swimDistance" value="1000" placeholder="e.g. 1000" />
+    <input type="number" id="swimDistance" value="1000" placeholder="e.g. 1000" data-testid="swimDistance-input" />
     <label for="swimTimeM">Time (mm:ss):</label>
     <div class="time-fields">
-      <input type="number" id="swimTimeM" min="0" max="59" value="20" class="time-input" placeholder="mm" title="Minutes" /> :
-      <input type="number" id="swimTimeS" min="0" max="59" value="00" class="time-input" placeholder="ss" title="Seconds" />
+      <input type="number" id="swimTimeM" min="0" max="59" value="20" class="time-input" placeholder="mm" title="Minutes" data-testid="swimTimeM-input" /> :
+      <input type="number" id="swimTimeS" min="0" max="59" value="00" class="time-input" placeholder="ss" title="Seconds" data-testid="swimTimeS-input" />
     </div>
     <label for="swimWeight">Body Weight (kg, optional):</label>
-    <input type="number" id="swimWeight" placeholder="e.g. 70" />
-    <button type="button" onclick="calculateSwimPower()">Calculate Swimming Power</button>
-    <div id="swimOutput"></div>
+    <input type="number" id="swimWeight" placeholder="e.g. 70" data-testid="swimWeight-input" />
+    <button type="button" onclick="calculateSwimPower()" data-testid="calculate-swim-power-btn">Calculate Swimming Power</button>
+    <div id="swimOutput" data-testid="swim-output"></div>
     <hr/>
     <p><strong>Swimming FTP:</strong> Enter your distance for a 30 or 60 min maximal swim.</p>
     <label for="ftpSwim30">30-min Distance (meters):</label>
-    <input type="number" id="ftpSwim30" placeholder="e.g. 1000" />
-    <button type="button" onclick="calculateFtpSwim30()">Calculate 30-min Swim FTP</button>
+    <input type="number" id="ftpSwim30" placeholder="e.g. 1000" data-testid="ftpSwim30-input" />
+    <button type="button" onclick="calculateFtpSwim30()" data-testid="calculate-ftp-swim30-btn">Calculate 30-min Swim FTP</button>
     <br/>
     <label for="ftpSwim60">60-min Distance (meters):</label>
-    <input type="number" id="ftpSwim60" placeholder="e.g. 1900" />
-    <button type="button" onclick="calculateFtpSwim60()">Calculate 60-min Swim FTP</button>
+    <input type="number" id="ftpSwim60" placeholder="e.g. 1900" data-testid="ftpSwim60-input" />
+    <button type="button" onclick="calculateFtpSwim60()" data-testid="calculate-ftp-swim60-btn">Calculate 60-min Swim FTP</button>
   </div>
 
   <div id="runFtpEstSection" class="section hidden">
     <h3>Estimate Run FTP from Any Distance</h3>
     <p>Enter any run distance and time to estimate your Functional Threshold Pace (FTP). This is a rough estimate and less accurate than a dedicated test.</p>
     <label for="runFtpEstDistance">Distance (miles):</label>
-    <input type="number" id="runFtpEstDistance" placeholder="e.g. 3.1" />
+    <input type="number" id="runFtpEstDistance" placeholder="e.g. 3.1" data-testid="runFtpEstDistance-input" />
     <label for="runFtpEstTimeH">Time (hh:mm:ss):</label>
     <div class="time-fields">
-      <input type="number" id="runFtpEstTimeH" min="0" max="99" class="time-input" placeholder="hh" title="Hours" /> :
-      <input type="number" id="runFtpEstTimeM" min="0" max="59" class="time-input" placeholder="mm" title="Minutes" /> :
-      <input type="number" id="runFtpEstTimeS" min="0" max="59" class="time-input" placeholder="ss" title="Seconds" />
+      <input type="number" id="runFtpEstTimeH" min="0" max="99" class="time-input" placeholder="hh" title="Hours" data-testid="runFtpEstTimeH-input" /> :
+      <input type="number" id="runFtpEstTimeM" min="0" max="59" class="time-input" placeholder="mm" title="Minutes" data-testid="runFtpEstTimeM-input" /> :
+      <input type="number" id="runFtpEstTimeS" min="0" max="59" class="time-input" placeholder="ss" title="Seconds" data-testid="runFtpEstTimeS-input" />
     </div>
-    <button type="button" onclick="estimateRunFtpFromAnyDistance()">Estimate FTP</button>
-    <div id="runFtpEstOutput"></div>
+    <button type="button" onclick="estimateRunFtpFromAnyDistance()" data-testid="estimate-run-ftp-btn">Estimate FTP</button>
+    <div id="runFtpEstOutput" data-testid="runFtpEst-output"></div>
   </div>
 
   <script src="app.js"></script>
