@@ -176,7 +176,7 @@ function calculatePower() {
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>Unable to fetch current price</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Accolade</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${accolade}</td></tr>
-        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Heck Yeahs!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
+        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Well deserved HECK YEAHS!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
         ${ftpZonesHtml}
       </tbody>
     </table>`;
@@ -201,7 +201,7 @@ function calculatePower() {
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${usdValue !== null ? ('$' + usdValue.toFixed(2) + ' USD') : 'Unable to fetch current price'}</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Accolade</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${accolade}</td></tr>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Heck Yeahs!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Well deserved HECK YEAHS!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
             ${ftpZonesHtml}
           </tbody>
         </table>`;
@@ -219,7 +219,7 @@ function calculatePower() {
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>Unable to fetch current price</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Accolade</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${accolade}</td></tr>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Heck Yeahs!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Well deserved HECK YEAHS!</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${heckYeahCount}</td></tr>
             ${ftpZonesHtml}
           </tbody>
         </table>`;
