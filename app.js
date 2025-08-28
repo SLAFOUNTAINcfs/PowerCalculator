@@ -170,7 +170,7 @@ function calculatePower() {
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedDisplay}</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${paceDisplay}</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Run Power (average)</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
-        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Watts Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
+        <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Energy Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${energyUsedWh.toFixed(2)} Wh</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Hourly Power Output</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${hourlyPowerKWh.toFixed(4)} kWh/hour</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
         <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>Unable to fetch current price</td></tr>
@@ -186,24 +186,39 @@ function calculatePower() {
       return response.json();
     })
     .then(data => {
-      const btcPrice = data.bitcoin.usd;
-      const usdValue = bitcoinProduced * btcPrice;
+      const btcPrice = (data && data.bitcoin && typeof data.bitcoin.usd === 'number') ? data.bitcoin.usd : null;
+      const usdValue = btcPrice !== null ? bitcoinProduced * btcPrice : null;
       document.getElementById("output").innerHTML = `
         <table style="border-collapse:collapse;width:auto;max-width:100%;">
           <tbody>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedDisplay}</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${paceDisplay}</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Run Power (average)</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Watts Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Energy Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${energyUsedWh.toFixed(2)} Wh</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Hourly Power Output</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${hourlyPowerKWh.toFixed(4)} kWh/hour</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
-            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>$${usdValue.toFixed(2)} USD</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${usdValue !== null ? ('$' + usdValue.toFixed(2) + ' USD') : 'Unable to fetch current price'}</td></tr>
             <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Accolade</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${accolade}</td></tr>
             ${ftpZonesHtml}
           </tbody>
         </table>`;
     })
     .catch(error => {
+      // Show error in the output if price fetch fails, but keep the rest of the table
+      document.getElementById("output").innerHTML = `
+        <table style="border-collapse:collapse;width:auto;max-width:100%;">
+          <tbody>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Speed</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${speedDisplay}</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Pace</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${paceDisplay}</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Run Power (average)</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${powerWatts.toFixed(1)} W</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Total Energy Produced</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${energyUsedWh.toFixed(2)} Wh</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Hourly Power Output</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${hourlyPowerKWh.toFixed(4)} kWh/hour</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Bitcoin Mined</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${bitcoinProduced.toExponential(6)} BTC</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Estimated Value of Mined Bitcoin</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>Unable to fetch current price</td></tr>
+            <tr><td style='padding:4px 12px;border:1px solid #ccc;'><strong>Accolade</strong></td><td style='padding:4px 12px;border:1px solid #ccc;'>${accolade}</td></tr>
+            ${ftpZonesHtml}
+          </tbody>
+        </table>`;
       console.error('Error fetching Bitcoin price:', error);
     });
 }
