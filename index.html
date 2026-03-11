@@ -14,6 +14,7 @@
     <option value="cycling">Cycling Power Calculator</option>
     <option value="swim">Swimming Power Calculator</option>
     <option value="runftpest">Estimate Run FTP (Any Distance)</option>
+    <option value="guiderails">Workout Guide Rails Calculator</option>
   </select>
 
   <label for="unitToggle" class="ml-20"><strong>Units:</strong></label>
@@ -92,6 +93,7 @@
       <p><strong>Cycling FTP:</strong> Enter your best 45–60 minute cycle session power (watts).</p>
       <label for="ftpCycling60">45–60 min Power (watts):</label>
       <input type="number" id="ftpCycling60" placeholder="e.g. 230" />
+      <button type="button" onclick="calculateFtpCycling60()">Calculate Cycling FTP (45–60 min)</button>
     </div>
     <label for="cycleWeight">Rider Weight (kg):</label>
     <input type="number" id="cycleWeight" value="70" placeholder="e.g. 70" />
@@ -184,6 +186,98 @@
     </div>
     <button type="button" onclick="estimateRunFtpFromAnyDistance()">Estimate FTP</button>
     <div id="runFtpEstOutput"></div>
+  </div>
+
+  <div id="guideRailsSection" class="section hidden">
+    <h3>Workout Guide Rails Calculator</h3>
+    <p class="guide-subtext">Designed for higher body weight and conservative return-to-training decisions. Uses Talk Test and RPE first, with heart rate as an optional guardrail.</p>
+
+    <div class="guide-card">
+      <h4 class="guide-card-title">Inputs</h4>
+      <div class="guide-grid">
+        <div>
+          <label for="guideAge">Age (years)</label>
+          <input id="guideAge" type="number" min="10" max="120" value="40" />
+        </div>
+        <div>
+          <label for="guideSex">Sex (for calorie estimate only)</label>
+          <select id="guideSex">
+            <option value="na">Prefer not to say</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+          </select>
+        </div>
+        <div>
+          <label for="guideWeight" id="guideWeightLabel">Weight (lbs)</label>
+          <input id="guideWeight" type="number" min="50" max="1000" value="420" />
+          <small id="guideWeightHint">Use pounds with the global Imperial setting.</small>
+        </div>
+        <div>
+          <label for="guideHeight" id="guideHeightLabel">Height (inches)</label>
+          <input id="guideHeight" type="number" min="36" max="108" value="70" />
+          <small id="guideHeightHint">Use inches with the global Imperial setting.</small>
+        </div>
+        <div>
+          <label for="guideRhr">Resting Heart Rate (bpm)</label>
+          <input id="guideRhr" type="number" min="30" max="140" value="80" />
+          <small>Morning, seated, before caffeine is best.</small>
+        </div>
+        <div>
+          <label for="guideBetaBlocker">On beta blocker / HR-limiting meds?</label>
+          <select id="guideBetaBlocker">
+            <option value="no">No</option>
+            <option value="yes">Yes / Not sure</option>
+          </select>
+          <small>If yes, rely more on Talk Test and RPE.</small>
+        </div>
+        <div>
+          <label for="guideActivity">Activity type</label>
+          <select id="guideActivity">
+            <option value="2.0">Very easy walk (1.5-2.0 mph) - MET 2.0</option>
+            <option value="2.8">Easy walk (2.0-2.5 mph) - MET 2.8</option>
+            <option value="3.3" selected>Normal walk (2.5-3.0 mph) - MET 3.3</option>
+            <option value="4.3">Brisk walk (3.5 mph) - MET 4.3</option>
+            <option value="3.5">Recumbent bike (easy) - MET 3.5</option>
+            <option value="4.0">Stationary bike (moderate) - MET 4.0</option>
+            <option value="3.0">Pool walking / aqua - MET 3.0</option>
+          </select>
+        </div>
+        <div>
+          <label for="guideMinutes">Planned minutes (this session)</label>
+          <input id="guideMinutes" type="number" min="1" max="300" value="15" />
+        </div>
+        <div>
+          <label for="guideRpe">Planned / Actual RPE (1-10)</label>
+          <input id="guideRpe" type="number" min="1" max="10" value="4" />
+          <small>3-4 is the ideal starting range. 5 is the early hard cap.</small>
+        </div>
+        <div>
+          <label for="guidePain">Pain during session (0-10)</label>
+          <input id="guidePain" type="number" min="0" max="10" value="1" />
+          <small>Keep this at 3 or below. Above 3 means modify.</small>
+        </div>
+      </div>
+
+      <button type="button" onclick="calculateGuideRails()">Calculate Safety Targets</button>
+    </div>
+
+    <div class="guide-card hidden" id="guideResults">
+      <h4 class="guide-card-title">Results</h4>
+      <div id="guideSummary"></div>
+      <hr />
+
+      <h4>Intensity Guardrails</h4>
+      <div id="guideGuardrails"></div>
+
+      <h4>Suggested Next Steps</h4>
+      <div id="guideNextSteps"></div>
+
+      <h4>Stop-now Red Flags</h4>
+      <div class="guide-mono guide-red-flags">
+        Chest pressure/pain, faintness, unusual shortness of breath, irregular heartbeat, new swelling, calf pain, severe joint pain, numbness, or weakness.
+      </div>
+      <p><small>Not medical advice. For very high body weight or known heart or lung disease, clinician clearance is prudent before pushing intensity.</small></p>
+    </div>
   </div>
 
   <script src="app.js"></script>

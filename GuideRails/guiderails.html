@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Safe Workout & Fat-Burn Guardrails (High Body Weight)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; }
+    h1 { font-size: 1.35rem; margin-bottom: 0.25rem; }
+    .sub { color: #444; margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 1fr)); gap: 12px; }
+    label { display:block; font-weight: 600; margin-bottom: 6px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #bbb; border-radius: 10px; font-size: 1rem; }
+    .card { border: 1px solid #ddd; border-radius: 14px; padding: 14px; margin: 14px 0; }
+    .row { display:flex; gap: 10px; flex-wrap: wrap; }
+    .pill { display:inline-block; padding: 6px 10px; border-radius: 999px; border: 1px solid #ccc; margin: 4px 6px 0 0; }
+    .ok { border-color: #1f7a1f; }
+    .warn { border-color: #b36b00; }
+    .stop { border-color: #b00020; }
+    button { padding: 10px 14px; border-radius: 12px; border: 1px solid #222; background: #111; color: #fff; font-weight: 700; cursor: pointer; }
+    button:active { transform: translateY(1px); }
+    small { color: #555; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+  <h1>Check yourself before you wreck yourself “Don’t Overdo It” Calculator</h1>
+  <p class="sub">Designed for very high body weight. Uses Talk Test + RPE first; heart rate as optional guardrail.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0;">Inputs</h2>
+    <div class="grid">
+      <div>
+        <label for="age">Age (years)</label>
+        <input id="age" type="number" min="10" max="120" value="40" />
+      </div>
+      <div>
+        <label for="sex">Sex (for calorie estimate only)</label>
+        <select id="sex">
+          <option value="na">Prefer not to say</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="weight">Weight</label>
+        <input id="weight" type="number" min="50" max="1000" value="420" />
+        <small>Use pounds if unit = lb.</small>
+      </div>
+      <div>
+        <label for="height">Height</label>
+        <input id="height" type="number" min="36" max="96" value="70" />
+        <small>Use inches if unit = in.</small>
+      </div>
+
+      <div>
+        <label for="unitSystem">Units</label>
+        <select id="unitSystem">
+          <option value="us">lb + inches (US)</option>
+          <option value="metric">kg + cm (Metric)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="rhr">Resting Heart Rate (bpm)</label>
+        <input id="rhr" type="number" min="30" max="140" value="80" />
+        <small>Morning, seated, before caffeine (best).</small>
+      </div>
+
+      <div>
+        <label for="betaBlocker">On beta blocker / HR-limiting meds?</label>
+        <select id="betaBlocker">
+          <option value="no">No</option>
+          <option value="yes">Yes / Not sure</option>
+        </select>
+        <small>If “Yes”, rely more on Talk Test + RPE.</small>
+      </div>
+
+      <div>
+        <label for="activity">Activity type</label>
+        <select id="activity">
+          <option value="2.0">Very easy walk (1.5–2.0 mph) — MET 2.0</option>
+          <option value="2.8">Easy walk (2.0–2.5 mph) — MET 2.8</option>
+          <option value="3.3" selected>Normal walk (2.5–3.0 mph) — MET 3.3</option>
+          <option value="4.3">Brisk walk (3.5 mph) — MET 4.3</option>
+          <option value="3.5">Recumbent bike (easy) — MET 3.5</option>
+          <option value="4.0">Stationary bike (moderate) — MET 4.0</option>
+          <option value="3.0">Pool walking / aqua — MET 3.0</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="minutes">Planned minutes (this session)</label>
+        <input id="minutes" type="number" min="1" max="300" value="15" />
+      </div>
+
+      <div>
+        <label for="rpe">Planned / Actual RPE (1–10)</label>
+        <input id="rpe" type="number" min="1" max="10" value="4" />
+        <small>3–4 = easy/moderate (ideal start). 5 = max early.</small>
+      </div>
+
+      <div>
+        <label for="pain">Pain during session (0–10)</label>
+        <input id="pain" type="number" min="0" max="10" value="1" />
+        <small>Rule: keep it ≤ 3. Over 3 = modify.</small>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button id="calcBtn">Calculate Safety Targets</button>
+    </div>
+  </div>
+
+  <div class="card" id="results" style="display:none;">
+    <h2 style="margin-top:0;">Results</h2>
+    <div id="summary"></div>
+    <hr />
+
+    <h3>Intensity Guardrails</h3>
+    <div id="guardrails"></div>
+
+    <h3>Suggested Next Steps</h3>
+    <div id="nextSteps"></div>
+
+    <h3>Stop-now Red Flags</h3>
+    <div class="mono" style="line-height:1.45;">
+      Chest pressure/pain • Faintness • Unusual shortness of breath • Irregular/racing heartbeat •
+      New swelling • Calf pain • Severe joint pain • Numbness/weakness
+    </div>
+    <p><small>Not medical advice. For very high body weight or known heart/lung disease, clinician clearance is smart before pushing intensity.</small></p>
+  </div>
+
+<script>
+(function () {
+  const el = (id) => document.getElementById(id);
+
+  function toMetric(weight, height, unitSystem) {
+    // returns kg, cm
+    if (unitSystem === "metric") return { kg: weight, cm: height };
+    // US
+    const kg = weight * 0.45359237;
+    const cm = height * 2.54;
+    return { kg, cm };
+  }
+
+  function bmiFrom(kg, cm) {
+    const m = cm / 100;
+    if (m <= 0) return NaN;
+    return kg / (m * m);
+  }
+
+  function hrMax(age) {
+    // A commonly used formula (more stable than 220-age for many)
+    return 208 - 0.7 * age;
+  }
+
+  function round(n) {
+    return Math.round(n);
+  }
+
+  function kcalEstimate(met, kg, minutes) {
+    // kcal/min = MET * 3.5 * kg / 200
+    return (met * 3.5 * kg / 200) * minutes;
+  }
+
+  function pill(text, cls) {
+    return `<span class="pill ${cls}">${text}</span>`;
+  }
+
+  el("calcBtn").addEventListener("click", () => {
+    const age = Number(el("age").value);
+    const rhr = Number(el("rhr").value);
+    const unitSystem = el("unitSystem").value;
+    const weight = Number(el("weight").value);
+    const height = Number(el("height").value);
+    const met = Number(el("activity").value);
+    const minutes = Number(el("minutes").value);
+    const rpe = Number(el("rpe").value);
+    const pain = Number(el("pain").value);
+    const betaBlocker = el("betaBlocker").value;
+
+    const { kg, cm } = toMetric(weight, height, unitSystem);
+    const bmi = bmiFrom(kg, cm);
+
+    const maxHR = hrMax(age);
+    const hrr = Math.max(0, maxHR - rhr);
+
+    // Conservative zones for early stage:
+    const zLow = rhr + 0.50 * hrr;  // 50% HRR
+    const zHigh = rhr + 0.65 * hrr; // 65% HRR
+    const hardCap = rhr + 0.70 * hrr; // 70% HRR hard cap (early phase)
+
+    const kcal = kcalEstimate(met, kg, minutes);
+
+    // Safety status
+    let status = "Green";
+    let statusCls = "ok";
+    let statusText = "Looks conservative and appropriate.";
+
+    if (pain > 3 || rpe >= 6) {
+      status = "Red";
+      statusCls = "stop";
+      statusText = "Too hard for a safe default. Reduce intensity/duration and/or switch to lower-impact activity.";
+    } else if (pain > 2 || rpe === 5) {
+      status = "Yellow";
+      statusCls = "warn";
+      statusText = "Borderline for early phase. Keep it short and easy; don’t increase next time.";
+    }
+
+    // Next steps logic
+    let next = [];
+    if (status === "Green") {
+      next.push("Repeat this same session 2–4 times this week.");
+      next.push("If soreness resolves within 24–48 hours and pain stays ≤ 3/10, add +5 minutes OR +10% time next week (not both).");
+    } else if (status === "Yellow") {
+      next.push("Hold steady (same duration) for 1–2 weeks before increasing.");
+      next.push("Consider switching to recumbent bike or pool walking to reduce joint load.");
+    } else {
+      next.push("Cut duration by 25–50% and aim for RPE 3–4.");
+      next.push("If pain persists or swelling occurs, stop and get medical guidance before resuming.");
+    }
+
+    if (betaBlocker === "yes") {
+      next.push("Because HR may be artificially lower on HR-limiting meds, use Talk Test + RPE as the primary intensity check.");
+    }
+
+    // Render
+    el("results").style.display = "block";
+
+    el("summary").innerHTML = `
+      <div class="row">
+        ${pill(`Status: <b>${status}</b>`, statusCls)}
+        ${pill(`BMI: <b>${isFinite(bmi) ? bmi.toFixed(1) : "—"}</b>`, "")}
+        ${pill(`Est. calories (rough): <b>${round(kcal)}</b> kcal`, "")}
+      </div>
+      <p>${statusText}</p>
+      <p><small>Calories are a rough estimate. Fitness, terrain, gait, and device error can swing this a lot.</small></p>
+    `;
+
+    // Guardrails
+    let hrBlock = "";
+    if (betaBlocker === "yes") {
+      hrBlock = `<p><b>Heart rate targets:</b> HR is less reliable on beta blockers / HR-limiting meds. Use Talk Test + RPE.</p>`;
+    } else {
+      hrBlock = `
+        <p><b>Heart rate (conservative early-phase):</b></p>
+        <div class="row">
+          ${pill(`Target range: <b>${round(zLow)}–${round(zHigh)}</b> bpm (50–65% HRR)`, "ok")}
+          ${pill(`Hard cap: <b>${round(hardCap)}</b> bpm (70% HRR)`, "warn")}
+        </div>
+        <p><small>HR formulas are imperfect. If HR is high but Talk Test is easy, defer to Talk Test + RPE.</small></p>
+      `;
+    }
+
+    const talkTest = `
+      <p><b>Talk Test:</b> Full sentences = good. Short phrases = slow down. Gasping = stop.</p>
+    `;
+
+    const rpeBlock = `
+      <p><b>RPE cap:</b> Start at <b>3–4</b>. Early hard cap <b>5</b>. If it feels like a “6+”, it’s not the time to be brave.</p>
+      <p><b>Pain cap:</b> Keep pain ≤ <b>3/10</b>. Above that = modify or switch activity.</p>
+    `;
+
+    el("guardrails").innerHTML = talkTest + rpeBlock + hrBlock;
+
+    el("nextSteps").innerHTML = `<ul>${next.map(x => `<li>${x}</li>`).join("")}</ul>`;
+  });
+})();
+</script>
+</body>
+</html>

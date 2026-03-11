@@ -82,3 +82,72 @@ button {
 .pace-input {
   width: 40px;
 }
+.guide-subtext {
+  color: #444;
+}
+.guide-card {
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.guide-card-title {
+  margin-top: 0;
+}
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.guide-grid small {
+  display: block;
+  margin-top: 6px;
+  color: #555;
+}
+.guide-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.guide-pill {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #ccc;
+  margin: 4px 6px 0 0;
+}
+.guide-ok {
+  border-color: #1f7a1f;
+}
+.guide-warn {
+  border-color: #b36b00;
+}
+.guide-stop {
+  border-color: #b00020;
+}
+.guide-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.guide-red-flags {
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 16px;
+  }
+
+  .ml-20,
+  .ml-4 {
+    margin-left: 0;
+  }
+
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .time-fields {
+    flex-wrap: wrap;
+  }
+}

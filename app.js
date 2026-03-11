@@ -398,6 +398,151 @@ function calculateVBT() {
     <p><strong>Inputs:</strong> Load: ${load.toFixed(2)} ${loadUnit}, Displacement: ${distance.toFixed(2)} ${distanceUnit}, Time: ${time} s, Stride: ${strideDistance.toFixed(2)} ${strideUnit}</p>`;
 }
 
+function guideRailsToMetric(weight, height, unit) {
+  if (unit === 'metric') {
+    return { kg: weight, cm: height };
+  }
+
+  return {
+    kg: weight * 0.45359237,
+    cm: height * 2.54
+  };
+}
+
+function getGuideRailsActivityOptions(unit) {
+  if (unit === 'metric') {
+    return [
+      { value: '2.0', label: 'Very easy walk (2.4-3.2 km/h) - MET 2.0' },
+      { value: '2.8', label: 'Easy walk (3.2-4.0 km/h) - MET 2.8' },
+      { value: '3.3', label: 'Normal walk (4.0-4.8 km/h) - MET 3.3' },
+      { value: '4.3', label: 'Brisk walk (5.6 km/h) - MET 4.3' },
+      { value: '3.5', label: 'Recumbent bike (easy) - MET 3.5' },
+      { value: '4.0', label: 'Stationary bike (moderate) - MET 4.0' },
+      { value: '3.0', label: 'Pool walking / aqua - MET 3.0' }
+    ];
+  }
+
+  return [
+    { value: '2.0', label: 'Very easy walk (1.5-2.0 mph) - MET 2.0' },
+    { value: '2.8', label: 'Easy walk (2.0-2.5 mph) - MET 2.8' },
+    { value: '3.3', label: 'Normal walk (2.5-3.0 mph) - MET 3.3' },
+    { value: '4.3', label: 'Brisk walk (3.5 mph) - MET 4.3' },
+    { value: '3.5', label: 'Recumbent bike (easy) - MET 3.5' },
+    { value: '4.0', label: 'Stationary bike (moderate) - MET 4.0' },
+    { value: '3.0', label: 'Pool walking / aqua - MET 3.0' }
+  ];
+}
+
+function calculateGuideRails() {
+  const unit = document.getElementById('unitToggle')?.value || 'imperial';
+  const age = Number(document.getElementById('guideAge')?.value);
+  const restingHeartRate = Number(document.getElementById('guideRhr')?.value);
+  const weight = Number(document.getElementById('guideWeight')?.value);
+  const height = Number(document.getElementById('guideHeight')?.value);
+  const met = Number(document.getElementById('guideActivity')?.value);
+  const minutes = Number(document.getElementById('guideMinutes')?.value);
+  const rpe = Number(document.getElementById('guideRpe')?.value);
+  const pain = Number(document.getElementById('guidePain')?.value);
+  const betaBlocker = document.getElementById('guideBetaBlocker')?.value || 'no';
+  const results = document.getElementById('guideResults');
+  const summary = document.getElementById('guideSummary');
+  const guardrails = document.getElementById('guideGuardrails');
+  const nextSteps = document.getElementById('guideNextSteps');
+
+  if ([age, restingHeartRate, weight, height, met, minutes, rpe, pain].some(value => Number.isNaN(value) || value <= 0)) {
+    if (summary) {
+      summary.innerHTML = '<p>Please enter valid inputs.</p>';
+    }
+    if (guardrails) {
+      guardrails.innerHTML = '';
+    }
+    if (nextSteps) {
+      nextSteps.innerHTML = '';
+    }
+    if (results) {
+      results.classList.remove('hidden');
+    }
+    return;
+  }
+
+  const metric = guideRailsToMetric(weight, height, unit);
+  const heightMeters = metric.cm / 100;
+  const bmi = heightMeters > 0 ? metric.kg / (heightMeters * heightMeters) : NaN;
+  const maxHeartRate = 208 - 0.7 * age;
+  const heartRateReserve = Math.max(0, maxHeartRate - restingHeartRate);
+  const targetLow = restingHeartRate + 0.5 * heartRateReserve;
+  const targetHigh = restingHeartRate + 0.65 * heartRateReserve;
+  const hardCap = restingHeartRate + 0.7 * heartRateReserve;
+  const calories = (met * 3.5 * metric.kg / 200) * minutes;
+
+  let status = 'Green';
+  let statusClass = 'guide-ok';
+  let statusText = 'Looks conservative and appropriate.';
+
+  if (pain > 3 || rpe >= 6) {
+    status = 'Red';
+    statusClass = 'guide-stop';
+    statusText = 'Too hard for a safe default. Reduce intensity or duration, or switch to a lower-impact activity.';
+  } else if (pain > 2 || rpe === 5) {
+    status = 'Yellow';
+    statusClass = 'guide-warn';
+    statusText = 'Borderline for an early phase. Keep it short and easy and avoid increasing next time.';
+  }
+
+  const recommendations = [];
+  if (status === 'Green') {
+    recommendations.push('Repeat this same session 2-4 times this week.');
+    recommendations.push('If soreness resolves within 24-48 hours and pain stays at 3/10 or less, add 5 minutes or 10% time next week, not both.');
+  } else if (status === 'Yellow') {
+    recommendations.push('Hold steady at the same duration for 1-2 weeks before increasing.');
+    recommendations.push('Consider recumbent bike or pool walking to reduce joint load.');
+  } else {
+    recommendations.push('Cut duration by 25-50% and aim for RPE 3-4.');
+    recommendations.push('If pain persists or swelling occurs, stop and get medical guidance before resuming.');
+  }
+
+  if (betaBlocker === 'yes') {
+    recommendations.push('Because HR may read artificially low on HR-limiting meds, use Talk Test and RPE as the primary intensity check.');
+  }
+
+  if (summary) {
+    summary.innerHTML = `
+      <div class="guide-row">
+        <span class="guide-pill ${statusClass}">Status: <strong>${status}</strong></span>
+        <span class="guide-pill">BMI: <strong>${Number.isFinite(bmi) ? bmi.toFixed(1) : '--'}</strong></span>
+        <span class="guide-pill">Estimated calories: <strong>${Math.round(calories)}</strong> kcal</span>
+      </div>
+      <p>${statusText}</p>
+      <p><small>Calories are a rough estimate. Terrain, gait, device error, and conditioning can move this meaningfully.</small></p>`;
+  }
+
+  if (guardrails) {
+    const heartRateBlock = betaBlocker === 'yes'
+      ? '<p><strong>Heart rate targets:</strong> HR is less reliable on beta blockers or HR-limiting meds. Use Talk Test and RPE first.</p>'
+      : `
+        <p><strong>Heart rate target:</strong></p>
+        <div class="guide-row">
+          <span class="guide-pill guide-ok">Target range: <strong>${Math.round(targetLow)}-${Math.round(targetHigh)}</strong> bpm (50-65% HRR)</span>
+          <span class="guide-pill guide-warn">Hard cap: <strong>${Math.round(hardCap)}</strong> bpm (70% HRR)</span>
+        </div>
+        <p><small>HR formulas are imperfect. If HR reads high but Talk Test stays easy, defer to Talk Test and RPE.</small></p>`;
+
+    guardrails.innerHTML = `
+      <p><strong>Talk Test:</strong> Full sentences is good. Short phrases means slow down. Gasping means stop.</p>
+      <p><strong>RPE cap:</strong> Start at <strong>3-4</strong>. Early hard cap is <strong>5</strong>.</p>
+      <p><strong>Pain cap:</strong> Keep pain at or below <strong>3/10</strong>. Above that means modify or switch activity.</p>
+      ${heartRateBlock}`;
+  }
+
+  if (nextSteps) {
+    nextSteps.innerHTML = `<ul>${recommendations.map(item => `<li>${item}</li>`).join('')}</ul>`;
+  }
+
+  if (results) {
+    results.classList.remove('hidden');
+  }
+}
+
 function toggleUnits() {
   const unit = document.getElementById('unitToggle').value;
   document.querySelector('label[for="weight"]').innerHTML = unit === 'imperial' ? 'Weight (lbs):' : 'Weight (kg):';
@@ -416,6 +561,32 @@ function toggleUnits() {
   document.getElementById('cycleElevation').placeholder = unit === 'imperial' ? 'e.g. 1000' : 'e.g. 300';
   document.querySelector('label[for="swimWeight"]').innerHTML = unit === 'imperial' ? 'Body Weight (lbs, optional):' : 'Body Weight (kg, optional):';
   document.getElementById('swimWeight').placeholder = unit === 'imperial' ? 'e.g. 154' : 'e.g. 70';
+
+  const guideWeightLabel = document.getElementById('guideWeightLabel');
+  const guideHeightLabel = document.getElementById('guideHeightLabel');
+  const guideWeightHint = document.getElementById('guideWeightHint');
+  const guideHeightHint = document.getElementById('guideHeightHint');
+  const guideActivity = document.getElementById('guideActivity');
+
+  if (guideWeightLabel) {
+    guideWeightLabel.textContent = unit === 'imperial' ? 'Weight (lbs)' : 'Weight (kg)';
+  }
+  if (guideHeightLabel) {
+    guideHeightLabel.textContent = unit === 'imperial' ? 'Height (inches)' : 'Height (cm)';
+  }
+  if (guideWeightHint) {
+    guideWeightHint.textContent = unit === 'imperial' ? 'Use pounds with the global Imperial setting.' : 'Use kilograms with the global Metric setting.';
+  }
+  if (guideHeightHint) {
+    guideHeightHint.textContent = unit === 'imperial' ? 'Use inches with the global Imperial setting.' : 'Use centimeters with the global Metric setting.';
+  }
+  if (guideActivity) {
+    const selectedValue = guideActivity.value;
+    guideActivity.innerHTML = getGuideRailsActivityOptions(unit)
+      .map(option => `<option value="${option.value}">${option.label}</option>`)
+      .join('');
+    guideActivity.value = selectedValue;
+  }
 }
 
 function toggleCalculator() {
@@ -425,18 +596,21 @@ function toggleCalculator() {
   var cyclingSection = document.getElementById('cyclingSection');
   var swimSection = document.getElementById('swimSection');
   var runFtpEstSection = document.getElementById('runFtpEstSection');
+  var guideRailsSection = document.getElementById('guideRailsSection');
   // Hide all
   if (runSection) runSection.classList.add('hidden');
   if (vbtSection) vbtSection.classList.add('hidden');
   if (cyclingSection) cyclingSection.classList.add('hidden');
   if (swimSection) swimSection.classList.add('hidden');
   if (runFtpEstSection) runFtpEstSection.classList.add('hidden');
+  if (guideRailsSection) guideRailsSection.classList.add('hidden');
   // Show selected
   if (select && select.value === 'run' && runSection) runSection.classList.remove('hidden');
   else if (select && select.value === 'vbt' && vbtSection) vbtSection.classList.remove('hidden');
   else if (select && select.value === 'cycling' && cyclingSection) cyclingSection.classList.remove('hidden');
   else if (select && select.value === 'swim' && swimSection) swimSection.classList.remove('hidden');
   else if (select && select.value === 'runftpest' && runFtpEstSection) runFtpEstSection.classList.remove('hidden');
+  else if (select && select.value === 'guiderails' && guideRailsSection) guideRailsSection.classList.remove('hidden');
 }
 
 document.addEventListener('DOMContentLoaded', function() {

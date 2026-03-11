@@ -96,4 +96,22 @@ test.describe('Power Calculator UI', () => {
     await page.click('button:has-text("Estimate FTP")');
     await expect(page.locator('#runFtpEstOutput')).not.toBeEmpty();
   });
+
+  test('Workout Guide Rails calculator works', async ({ page }) => {
+    await page.goto(APP_URL);
+    await page.selectOption('#calculatorSelect', 'guiderails');
+    await page.fill('#guideAge', '40');
+    await page.fill('#guideWeight', '420');
+    await page.fill('#guideHeight', '70');
+    await page.fill('#guideRhr', '80');
+    await page.fill('#guideMinutes', '15');
+    await page.fill('#guideRpe', '4');
+    await page.fill('#guidePain', '1');
+    await page.click('button:has-text("Calculate Safety Targets")');
+
+    await expect(page.locator('#guideResults')).toBeVisible();
+    await expect(page.locator('#guideSummary')).toContainText('Status');
+    await expect(page.locator('#guideGuardrails')).toContainText('Talk Test');
+    await expect(page.locator('#guideNextSteps')).toContainText('Repeat this same session');
+  });
 });
