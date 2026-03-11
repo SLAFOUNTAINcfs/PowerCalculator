@@ -21,6 +21,10 @@
     button:active { transform: translateY(1px); }
     small { color: #555; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .section-title { margin-top: 0; }
+    .actions { margin-top: 14px; }
+    .hidden { display: none; }
+    .red-flags { line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -28,7 +32,7 @@
   <p class="sub">Designed for very high body weight. Uses Talk Test + RPE first; heart rate as optional guardrail.</p>
 
   <div class="card">
-    <h2 style="margin-top:0;">Inputs</h2>
+    <h2 class="section-title">Inputs</h2>
     <div class="grid">
       <div>
         <label for="age">Age (years)</label>
@@ -108,13 +112,13 @@
       </div>
     </div>
 
-    <div style="margin-top:14px;">
+    <div class="actions">
       <button id="calcBtn">Calculate Safety Targets</button>
     </div>
   </div>
 
-  <div class="card" id="results" style="display:none;">
-    <h2 style="margin-top:0;">Results</h2>
+  <div class="card hidden" id="results">
+    <h2 class="section-title">Results</h2>
     <div id="summary"></div>
     <hr />
 
@@ -125,7 +129,7 @@
     <div id="nextSteps"></div>
 
     <h3>Stop-now Red Flags</h3>
-    <div class="mono" style="line-height:1.45;">
+    <div class="mono red-flags">
       Chest pressure/pain • Faintness • Unusual shortness of breath • Irregular/racing heartbeat •
       New swelling • Calf pain • Severe joint pain • Numbness/weakness
     </div>
